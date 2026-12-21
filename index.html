@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ultima citire</title>
+<meta name="claude:search" content="Un joc de mister de aproximativ 20 de minute, spus în întregime prin cărți de tarot Rider-Waite, pentru 2–6 jucători la un singur ecran. Jucătorii ascultă povestea Ilincăi, o bătrână care citea în cărți, aleg oricare trei din șase cărți, rezolvă câte o enigmă (cifru, deducție, lacăt, grilă rotită, scrisoare, semnale) și pornesc un ceas oprit la 23:59:59. Organizatorul are un panou cu parolă, Masa cititorului, din care citește povestea, vede răspunsurile și trimite indicii pe ecran.">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{color-scheme:dark;--bg:#0d0a18;--bg2:#161126;--ink:#efe6d2;--mute:#a79d8b;--gold:#d6b26e;--gold2:#8c6d36;--red:#c4472f;--green:#8fb27a;--paper:#e9dcc0;--paperInk:#2a1f14}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.5 "Cormorant Garamond",Georgia,serif;overflow-x:clip}
+h1,h2,h3,.cz{font-family:Cinzel,"Times New Roman",serif;font-weight:500;letter-spacing:.04em;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.btn{background:transparent;border:1px solid var(--gold2);color:var(--gold);padding:.7em 1.4em;min-height:44px;font-family:Cinzel,serif;font-size:15px;letter-spacing:.06em;border-radius:2px;transition:background .25s,color .25s,border-color .25s}
+.btn:hover{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.btn.solid{background:var(--gold);color:var(--bg)}
+.btn.solid:hover{background:#ecd096}
+.btn.sm{padding:.4em .9em;font-size:13px;min-height:40px}
+.btn.warn{border-color:#7a3324;color:#e0806b}.btn.warn:hover{background:var(--red);color:#fff}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.link{background:none;border:0;color:var(--mute);text-decoration:underline;text-underline-offset:3px;font-size:16px;min-height:44px;padding:0 .4em}
+.screen{display:none;min-height:100vh;position:relative;z-index:1}
+.screen.on{display:block;animation:fade .8s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="1" fill="#d6b26e" opacity=".22"/></pattern>
+  <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#3a2d63"/><stop offset="1" stop-color="#15102a"/></radialGradient>
+  <symbol id="back" viewBox="0 0 350 600">
+   <rect width="350" height="600" rx="14" fill="url(#glow)"/>
+   <rect x="12" y="12" width="326" height="576" rx="8" fill="url(#dots)" stroke="#d6b26e" stroke-width="2"/>
+   <rect x="24" y="24" width="302" height="552" rx="4" fill="none" stroke="#d6b26e" stroke-width=".8" opacity=".7"/>
+   <g transform="translate(175 300)" stroke="#d6b26e" fill="none">
+    <g stroke-width="1.2" opacity=".85"><line x1="0" y1="-118" x2="0" y2="-86"/><line x1="0" y1="118" x2="0" y2="86"/><line x1="-118" y1="0" x2="-86" y2="0"/><line x1="118" y1="0" x2="86" y2="0"/><line x1="-83" y1="-83" x2="-61" y2="-61"/><line x1="83" y1="83" x2="61" y2="61"/><line x1="-83" y1="83" x2="-61" y2="61"/><line x1="83" y1="-83" x2="61" y2="-61"/></g>
+    <circle r="78" stroke-width="1.5"/><circle r="70" stroke-width=".7" opacity=".6"/>
+    <path d="M18 -44 A46 46 0 1 0 18 44 A36 36 0 1 1 18 -44Z" fill="#d6b26e" fill-opacity=".9" stroke="none"/>
+    <path d="M38 -14 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z" fill="#efe6d2" stroke="none"/>
+    <circle r="150" stroke-width=".6" opacity=".35" stroke-dasharray="2 6"/>
+   </g>
+   <g fill="#d6b26e"><path d="M175 66 l5 13 13 5 -13 5 -5 13 -5 -13 -13 -5 13 -5z"/><path d="M175 498 l5 13 13 5 -13 5 -5 13 -5 -13 -13 -5 13 -5z"/><circle cx="48" cy="48" r="3"/><circle cx="302" cy="48" r="3"/><circle cx="48" cy="552" r="3"/><circle cx="302" cy="552" r="3"/></g>
+  </symbol>
+ </defs>
+</svg>
+
+<canvas id="sky" aria-hidden="true"></canvas>
+<style>
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;opacity:.13;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse 70% 55% at 50% 0%,rgba(214,178,110,.13),transparent 70%),radial-gradient(ellipse 60% 50% at 50% 110%,rgba(90,60,150,.22),transparent 70%)}
+.bar{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:8px 14px;pointer-events:none}
+.bar>*{pointer-events:auto}
+.bar .time{font-family:Cinzel,serif;color:var(--gold);font-size:17px;letter-spacing:.1em;opacity:0;transition:opacity .6s;display:flex;gap:.5em;align-items:center}
+.bar .time.on{opacity:.9}.bar .time.over{color:var(--mute)}
+.bar .time small{font-family:"Cormorant Garamond",serif;font-style:italic;letter-spacing:0;font-size:15px;color:var(--mute)}
+.snd{background:none;border:0;color:var(--mute);min-width:44px;min-height:44px;font-size:15px;display:flex;align-items:center;gap:.4em}
+.snd svg{width:20px;height:20px}
+</style>
+<div class="bar" id="bar">
+ <div class="time" id="clockTxt">20:00</div>
+ <button class="snd" id="snd" aria-label="Sunet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="sndW" d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11"/></svg><span id="sndT">Sunet</span></button>
+</div>
+
+<!-- ============ INTRO ============ -->
+<style>
+#intro{display:none;place-items:center;text-align:center;padding:70px 20px 40px}
+#intro.on{display:grid}
+.hero{position:relative;width:min(560px,92vw);height:min(400px,62vw);margin:0 auto}
+.fan{position:absolute;left:50%;bottom:0;width:min(110px,20vw);aspect-ratio:7/12;transform-origin:50% 120%;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.fan svg{width:100%;height:100%;display:block}
+.dial{position:absolute;left:50%;top:50%;width:min(250px,46vw);transform:translate(-50%,-56%);filter:drop-shadow(0 0 40px rgba(214,178,110,.25))}
+#intro h1{font-size:clamp(40px,8vw,72px);line-height:1.05;color:var(--gold);margin-top:26px}
+.stop{font-family:Cinzel,serif;color:var(--mute);font-size:16px;letter-spacing:.2em;margin-top:6px}
+.tag{max-width:30em;margin:22px auto 0;font-size:clamp(20px,2.4vw,23px);font-style:italic}
+.meta{color:var(--mute);font-size:16px;margin-top:20px}
+.go{margin-top:26px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:center}
+</style>
+<section class="screen" id="intro">
+ <div>
+  <div class="hero" id="hero" aria-hidden="true"></div>
+  <h1>Ultima citire</h1>
+  <div class="stop">23 : 59 : 59</div>
+  <p class="tag">O casă veche, un ceas oprit cu o secundă înainte de miezul nopții și șase cărți de tarot pe care nu le-a mai întors nimeni.</p>
+  <div class="go">
+   <button class="btn solid" id="start">Începe povestea</button>
+   <button class="btn" id="howBtn">Cum se joacă</button>
+  </div>
+  <p class="meta">2–6 jucători · în jur de 20 de minute · un singur ecran, ideal televizorul</p>
+  <button class="link" id="skip">sari peste poveste</button> <button class="link" id="openGM">Masa cititorului</button>
+  <p class="meta" id="codeLine" hidden style="margin-top:4px;font-size:15px"></p>
+ </div>
+</section>
+
+<!-- ============ STORY ============ -->
+<style>
+#story{padding:70px 20px 50px}
+.spread{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,2.4vw,30px);max-width:880px;margin:0 auto;perspective:1600px}
+.spread .card{cursor:default}
+.spread .card:hover{translate:none}
+.spread .slot.dim{opacity:.35;transition:opacity .6s}
+.spread .pos{font-family:Cinzel,serif;color:var(--mute);font-size:13px;letter-spacing:.1em;text-align:center}
+.narr{max-width:36em;margin:34px auto 0;text-align:center;min-height:9em}
+.narr .who{font-family:Cinzel,serif;color:var(--gold);font-size:17px;letter-spacing:.08em}
+.narr p{font-size:clamp(21px,2.6vw,26px);line-height:1.45;margin:.4em 0 0}
+.storyNav{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:22px}
+</style>
+<section class="screen" id="story">
+ <div class="spread" id="spread"></div>
+ <div class="narr" id="narr" aria-live="polite"></div>
+ <div class="storyNav"><button class="link" id="stBack">← înapoi</button><button class="btn solid" id="stNext">Întoarce prima carte</button></div>
+</section>
+
+<!-- ============ ROOM ============ -->
+<style>
+#room{padding:70px 20px 50px}
+.wrap{max-width:1180px;margin:0 auto}
+.roomHead{text-align:center;max-width:40em;margin:0 auto}
+.roomHead h2{font-size:clamp(30px,5vw,46px);line-height:1.05;color:var(--gold)}
+.roomHead p{color:var(--mute);margin:.5em 0 0}
+.table{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(10px,2vw,26px);margin:38px auto 10px;max-width:1080px;perspective:1600px}
+@media(max-width:820px){.table{grid-template-columns:repeat(3,minmax(0,1fr));max-width:520px}}
+.slot{display:flex;flex-direction:column;align-items:center;gap:10px}
+.card{position:relative;width:100%;aspect-ratio:7/12;border:0;padding:0;background:none;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.3,.7,.2,1),translate .3s;border-radius:10px}
+.table .slot:nth-child(odd) .card{rotate:-1.5deg}.table .slot:nth-child(even) .card{rotate:1.2deg}
+.table .card:hover{translate:0 -8px}
+.card .f,.card .b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:10px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.55)}
+.card .b svg{width:100%;height:100%;display:block}
+.card .f{transform:rotateY(180deg);background:#f4ecd8}
+.card .f img,.card .f svg{width:100%;height:100%;object-fit:cover;display:block}
+.card.up{transform:rotateY(180deg)}
+.card.done .f::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 3px var(--gold);border-radius:10px}
+.seal{position:absolute;right:-10px;bottom:-10px;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d8634a,#8f2a1a 70%);box-shadow:0 3px 8px rgba(0,0,0,.6);display:grid;place-items:center;color:#f2d3b8;font-family:Cinzel,serif;font-size:13px;transform:rotateY(180deg) translateZ(1px);backface-visibility:hidden}
+.lbl{text-align:center;font-size:16px;line-height:1.25;color:var(--mute)}
+.lbl b{display:block;font-family:Cinzel,serif;font-weight:500;color:var(--ink);font-size:13px;letter-spacing:.08em}
+.lbl .st{color:var(--gold);font-style:italic}
+.tray{display:flex;justify-content:center;gap:clamp(14px,3vw,34px);flex-wrap:wrap}
+.tok{width:clamp(78px,11vw,104px);text-align:center;font-size:15px;color:var(--mute)}
+.tok .im{position:relative;aspect-ratio:7/12;border-radius:7px;overflow:hidden;border:1px dashed var(--gold2);display:grid;place-items:center;font-family:Cinzel,serif;color:var(--gold2);font-size:26px;background:rgba(255,255,255,.02)}
+.tok.got .im{border:1px solid var(--gold);box-shadow:0 0 26px rgba(214,178,110,.35);animation:rise 1s ease}
+.tok .im img{width:100%;height:100%;object-fit:cover}
+.tok .n{position:absolute;right:5px;top:5px;width:32px;height:32px;border-radius:50%;background:var(--bg);border:1px solid var(--gold);color:var(--gold);font-family:Cinzel,serif;font-size:17px;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.6)}
+@keyframes rise{from{transform:translateY(14px) scale(.9);opacity:0}to{transform:none;opacity:1}}
+.roomFoot{text-align:center;margin-top:22px;color:var(--mute);font-size:16px}
+.roles{max-width:36em;margin:18px auto 0;text-align:center;color:var(--mute);font-size:16px;font-style:italic}
+.topNav{max-width:1180px;margin:0 auto 6px}
+</style>
+<section class="screen" id="room">
+ <div class="wrap">
+  <div class="topNav"><button class="link" id="roomBack">← povestea</button></div>
+  <div class="roomHead">
+   <h2 id="roomH">Alegeți trei cărți</h2>
+   <p id="roomSub"></p>
+  </div>
+  <div class="table" id="table"></div>
+  <p class="roomFoot" style="margin-top:30px">Luminile găsite</p>
+  <div class="tray" id="tray" style="margin-top:12px"></div>
+  <div class="roomFoot" id="roomFoot"></div>
+  <p class="roles">Unul citește cu voce tare, altul se ocupă de ecran, ceilalți gândesc. Schimbați rolurile la fiecare carte.</p>
+ </div>
+</section>
+
+<!-- ============ PUZZLE ============ -->
+<style>
+#puzzle{padding:64px 20px 60px}
+.pz{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(20px,4vw,56px);max-width:1180px;margin:0 auto;align-items:start}
+@media(max-width:820px){.pz{grid-template-columns:minmax(0,1fr)}.pzCard{max-width:190px;margin:0 auto;position:static!important}}
+.pzCard{position:sticky;top:64px;text-align:center}
+.pzCard img{width:100%;border-radius:10px;box-shadow:0 20px 50px rgba(0,0,0,.6),0 0 0 1px rgba(214,178,110,.3);display:block}
+.pzCard .ro{font-family:Cinzel,serif;color:var(--gold);margin-top:12px;font-size:17px;letter-spacing:.08em}
+.pzCard .gives{color:var(--mute);font-size:15px;margin-top:4px}
+.pzBody h2{font-size:clamp(30px,4.6vw,46px);line-height:1.05}
+.kind{color:var(--gold);font-style:italic;font-size:18px;margin-bottom:6px}
+.lead{font-size:clamp(19px,2.2vw,22px);max-width:36em;margin:.6em 0 1.2em}
+.inscr{font-style:italic;color:var(--gold);border-left:1px solid var(--gold2);padding:.2em 0 .2em 1em;margin:1.2em 0;max-width:34em}
+.note{color:var(--mute);font-size:16px}
+.panel{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.015));border:1px solid rgba(214,178,110,.25);border-radius:4px;padding:clamp(16px,2.4vw,26px);margin:1em 0}
+.answer{display:flex;gap:10px;flex-wrap:wrap;margin-top:1.4em;align-items:center}
+.answer input{flex:1 1 220px;background:rgba(0,0,0,.35);border:1px solid var(--gold2);color:var(--ink);font-family:Cinzel,serif;font-size:20px;letter-spacing:.25em;text-transform:uppercase;padding:.55em .8em;min-height:48px;border-radius:2px}
+.answer input::placeholder{letter-spacing:.05em;text-transform:none;font-family:"Cormorant Garamond",serif;font-style:italic;color:#7d7466}
+.msg{min-height:1.6em;margin-top:.6em;color:var(--red);font-style:italic}
+.shake{animation:shake .45s}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+.hints{margin-top:2em;border-top:1px solid rgba(214,178,110,.18);padding-top:1.2em}
+.hints ol{margin:.8em 0 0;padding-left:1.2em;color:#d9cfbb}
+.hints li{margin:.4em 0;animation:fade .8s}
+.hints li.w{list-style:"✦  ";color:var(--ink);font-style:italic}
+.hints .sol{color:var(--gold)}
+.hintRow{display:flex;gap:14px;align-items:center;flex-wrap:wrap;color:var(--mute);font-size:16px}
+.won{display:none;text-align:center;padding:2em 1em;border:1px solid var(--gold);background:radial-gradient(ellipse at 50% 0,rgba(214,178,110,.14),transparent 70%);margin-top:1.4em}
+.won.on{display:block;animation:fade 1s}
+.won h3{color:var(--gold);font-size:26px}
+.won .gift{display:flex;justify-content:center;gap:22px;margin:18px 0;flex-wrap:wrap}
+.won .frag{max-width:32em;margin:1.2em auto;font-style:italic;font-size:clamp(19px,2.2vw,22px);color:var(--ink)}
+.won .frag::before{content:"Ce v-a povestit cartea";display:block;font-style:normal;font-family:Cinzel,serif;color:var(--mute);font-size:13px;letter-spacing:.1em;margin-bottom:.4em}
+.alpha{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px;font-size:14px;text-align:center;margin-top:.8em}
+.alpha span{border:1px solid rgba(214,178,110,.18);padding:3px 0;line-height:1.15}
+.alpha b{display:block;font-family:Cinzel,serif;color:var(--ink);font-size:15px}
+.alpha i{font-style:normal;color:var(--mute);font-size:12px}
+@media(max-width:560px){.alpha{grid-template-columns:repeat(9,minmax(0,1fr))}}
+.code{font-family:Cinzel,serif;font-size:clamp(22px,3.6vw,32px);letter-spacing:.22em}
+.code small{display:block;font-family:"Cormorant Garamond",serif;letter-spacing:0;font-size:15px;color:var(--mute);font-style:italic}
+</style>
+<section class="screen" id="puzzle">
+ <div class="pz">
+  <aside class="pzCard">
+   <button class="link" id="backBtn">← înapoi la masă</button>
+   <img id="pzImg" alt="">
+   <div class="ro" id="pzRo"></div>
+   <div class="gives" id="pzGives"></div>
+  </aside>
+  <div class="pzBody">
+   <div class="kind" id="pzKind"></div>
+   <h2 id="pzTitle"></h2>
+   <div id="pzMain"></div>
+   <form class="answer" id="ansForm" autocomplete="off">
+    <input id="ans" aria-label="Răspuns" placeholder="scrieți răspunsul aici" maxlength="12">
+    <button class="btn solid" type="submit">Rostește</button>
+   </form>
+   <div class="msg" id="msg" aria-live="polite"></div>
+   <div class="won" id="won"></div>
+   <div class="hints" id="hints"></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ CLOCK ============ -->
+<style>
+#clock{padding:64px 20px 60px}
+.ck{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,5vw,70px);max-width:1120px;margin:0 auto;align-items:center}
+@media(max-width:860px){.ck{grid-template-columns:minmax(0,1fr)}}
+.ck h2{font-size:clamp(34px,5vw,50px);line-height:1.05;color:var(--gold)}
+#dialWrap{width:min(520px,100%);margin:0 auto}
+#bigDial{width:100%;display:block;overflow:visible}
+.lt{cursor:pointer}
+.lt circle{fill:rgba(13,10,24,.85);stroke:rgba(214,178,110,.45);transition:fill .2s}
+.lt:hover circle{fill:#2b2142}
+.lt text{fill:var(--ink);font-family:Cinzel,serif;font-size:26px;pointer-events:none}
+.lt:focus{outline:none}.lt:focus-visible circle{stroke:#fff;stroke-width:2}
+.slots{display:flex;gap:12px;margin:1.2em 0}
+.slots span{width:62px;height:72px;border:1px solid var(--gold2);display:grid;place-items:center;font-family:Cinzel,serif;font-size:34px;color:var(--gold)}
+.arc{display:flex;gap:16px;flex-wrap:wrap;margin:1em 0}
+</style>
+<section class="screen" id="clock">
+ <div class="ck">
+  <div>
+   <button class="link" id="ckBack">← înapoi la masă</button>
+   <div class="kind">Ultima încuietoare</div>
+   <h2>Ceasul</h2>
+   <p class="lead">Ați adunat toate cele trei lumini. Fiecare poartă un număr: atâția pași trebuie să facă pe cadran.</p>
+   <div class="arc" id="arc"></div>
+   <p class="inscr">Când timpul curge înapoi, drumul începe de la miezul nopții.<br>Luminile vorbesc în ordinea numerelor lor romane.</p>
+   <p class="note">Atingeți pe cadran trei litere, în ordine, apoi porniți ceasul.</p>
+   <div class="slots" id="slots"><span></span><span></span><span></span></div>
+   <div class="answer" style="margin-top:0">
+    <button class="btn solid" id="ckGo">Pornește ceasul</button>
+    <button class="btn" id="ckClr">Șterge</button>
+   </div>
+   <div class="msg" id="ckMsg" aria-live="polite"></div>
+   <div class="hints" id="ckHints"></div>
+  </div>
+  <div id="dialWrap"><svg id="bigDial" viewBox="-260 -260 520 520" role="group" aria-label="Cadranul ceasului"></svg></div>
+ </div>
+</section>
+
+<!-- ============ FINALE ============ -->
+<style>
+#finale{padding:70px 20px 70px;text-align:center}
+.fin{max-width:760px;margin:0 auto}
+.finCard{width:min(240px,52vw);margin:0 auto;perspective:1400px}
+.fin .t1{font-family:Cinzel,serif;color:var(--mute);letter-spacing:.2em;margin-top:30px;font-size:17px}
+.fin .l{font-size:clamp(21px,2.8vw,26px);max-width:30em;margin:.5em auto;opacity:0;transition:opacity 1.6s}
+.fin .l.in{opacity:1}
+.big{font-family:Cinzel,serif;font-size:clamp(64px,15vw,140px);color:var(--gold);letter-spacing:.18em;line-height:1;margin:.25em 0 .1em;opacity:0;transition:opacity 2s,letter-spacing 3s;text-shadow:0 0 60px rgba(214,178,110,.45)}
+.big.in{opacity:1;letter-spacing:.3em}
+.big.name{font-size:clamp(44px,9vw,90px);letter-spacing:.08em}.big.name.in{letter-spacing:.14em}
+.ded{font-style:italic;white-space:pre-line}
+.stats{color:var(--mute);font-size:17px!important}
+.finBtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+#fin2{display:none}#fin2.on{display:block;animation:fade 1.2s}
+</style>
+<section class="screen" id="finale">
+ <div class="fin" id="fin1">
+  <div class="finCard"><div class="card" id="worldCard"><div class="b"><svg viewBox="0 0 350 600"><use href="#back"/></svg></div><div class="f"><img src="img/m21.jpg" alt="Lumea, arcana XXI"></div></div></div>
+  <div class="t1">00 : 00 : 00</div>
+  <p class="l">Ultima secundă nu s-a pierdut niciodată.</p>
+  <p class="l">Era în minutele pe care tocmai le-ați petrecut împreună, la aceeași masă: citind, contrazicându-vă, râzând. Exact ce își dorise Ilinca.</p>
+  <div class="big" id="noi">NOI</div>
+  <div class="finBtns l" id="f1Btns"><button class="btn solid" id="toF2">Mai e o carte</button></div>
+ </div>
+ <div class="fin" id="fin2">
+  <div class="finCard"><div class="card" id="readerCard"><div class="b"><svg viewBox="0 0 350 600"><use href="#back"/></svg></div><div class="f" id="readerFace"></div></div></div>
+  <p class="l" style="margin-top:30px">Ilinca a mai lăsat o carte, pe care n-a pus-o niciodată pe masă: a douăzeci și doua. Cartea celui care le citește celorlalți.</p>
+  <p class="l">În seara asta, cartea are un nume.</p>
+  <div class="big name" id="rName"></div>
+  <p class="l ded" id="ded"></p>
+  <p class="l stats" id="stats"></p>
+  <div class="finBtns l">
+   <button class="btn" id="others">Întoarceți și celelalte cărți</button>
+   <button class="link" id="again">o luăm de la capăt</button>
+  </div>
+ </div>
+</section>
+
+<!-- ============ HOW TO ============ -->
+<style>
+#how{background:var(--bg2);color:var(--ink);border:1px solid var(--gold2);max-width:min(620px,94vw);padding:clamp(20px,4vw,34px)}
+#how::backdrop{background:rgba(5,3,12,.78)}
+#how h3{color:var(--gold);font-size:clamp(24px,4vw,30px)}
+#how ol{padding:0;margin:1em 0 0;list-style:none;counter-reset:s}
+#how ol li{counter-increment:s;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;margin:.8em 0}
+#how ol li::before{content:counter(s,upper-roman);font-family:Cinzel,serif;color:var(--gold);border:1px solid var(--gold2);height:40px;display:grid;place-items:center;font-size:14px}
+#how ol b{font-weight:600;color:var(--gold)}
+#how ul{margin:.6em 0 0;padding-left:1.1em;color:#d9cfbb}
+#how ul li{margin:.3em 0}
+</style>
+<dialog id="how" aria-labelledby="howH">
+ <h3 id="howH">Cum se joacă</h3>
+ <ol>
+  <li><span><b>Ascultați povestea.</b> Patru cărți spun ce s-a întâmplat în casa Ilincăi. Unul dintre voi le citește cu voce tare.</span></li>
+  <li><span><b>Alegeți trei cărți</b> din cele șase de pe masă, oricare vreți. Fiecare ascunde o enigmă, iar răspunsul îl scrieți pe ecran.</span></li>
+  <li><span><b>Adunați cele trei lumini.</b> Fiecare carte dezlegată vă dă două dintre Steaua, Luna și Soarele, așa că trei cărți vă ajung întotdeauna.</span></li>
+  <li><span><b>Porniți ceasul.</b> Luminile vă arată cum. Ce se întâmplă după, aflați singuri.</span></li>
+ </ol>
+ <ul>
+  <li>Aveți 20 de minute. Dacă trec, nu pierdeți nimic: cronometrul e doar pentru atmosferă.</li>
+  <li>Vă puteți întoarce oricând la masă și puteți schimba cartea.</li>
+  <li>Dacă vă blocați, după un minut puteți cere un semn. Fiecare carte are patru semne, iar la final, soluția.</li>
+  <li>O foaie și un pix ajută.</li>
+ </ul>
+ <p style="text-align:right;margin:1em 0 0"><button class="btn solid" id="howX">Am înțeles</button></p>
+</dialog>
+
+<!-- ============ WHISPER OVERLAY ============ -->
+<style>
+#wsp{position:fixed;left:50%;bottom:24px;translate:-50% 0;z-index:20;width:min(620px,calc(100vw - 28px));background:linear-gradient(180deg,#1d1631,#120e21);border:1px solid var(--gold);box-shadow:0 20px 60px rgba(0,0,0,.7),0 0 50px rgba(214,178,110,.18);padding:20px 22px 16px;display:none;gap:16px;align-items:flex-start}
+#wsp.on{display:flex;animation:up .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+#wsp .cand{flex:none;width:30px;height:54px}
+#wsp .t{font-family:Cinzel,serif;color:var(--gold);font-size:14px;letter-spacing:.1em}
+#wsp p{margin:.3em 0 .4em;font-size:clamp(20px,2.4vw,24px);font-style:italic;line-height:1.35}
+.flame{animation:fl 1.4s ease-in-out infinite alternate;transform-origin:15px 16px}
+@keyframes fl{to{transform:scale(.85,1.1) rotate(3deg)}}
+</style>
+<div id="wsp" role="status" aria-live="assertive">
+ <svg class="cand" viewBox="0 0 30 54"><path class="flame" d="M15 2c4 6 6 9 6 12a6 6 0 0 1-12 0c0-3 2-6 6-12z" fill="#f2c45a"/><rect x="9" y="20" width="12" height="32" rx="2" fill="#e9dcc0"/></svg>
+ <div style="flex:1"><div class="t" id="wspT">O șoaptă de la cititor</div><p id="wspTxt"></p><button class="link" id="wspX" style="padding:0;min-height:32px">am înțeles</button></div>
+</div>
+
+<!-- ============ GM: GATE ============ -->
+<style>
+#gate{display:none;place-items:center;padding:40px 20px;text-align:center}
+#gate.on{display:grid}
+#gate form{max-width:380px;margin:0 auto}
+#gate h2{color:var(--gold);font-size:clamp(30px,6vw,42px);margin:16px 0 6px}
+#gate input{width:100%;background:rgba(0,0,0,.35);border:1px solid var(--gold2);color:var(--ink);font-size:20px;padding:.6em .8em;min-height:48px;margin:18px 0 10px;text-align:center;font-family:inherit}
+#gate img{width:120px;border-radius:8px;box-shadow:0 14px 34px rgba(0,0,0,.6)}
+</style>
+<section class="screen" id="gate">
+ <form id="gateF">
+  <img src="img/m02.jpg" alt="">
+  <h2>Masa cititorului</h2>
+  <p class="note" style="margin:0">Aici e povestea întreagă, cu răspunsuri. Doar pentru cel care conduce seara.</p>
+  <input type="password" id="pw" aria-label="Parola" placeholder="parola" autocomplete="current-password">
+  <div class="msg" id="pwMsg"></div>
+  <button class="btn solid" type="submit">Intră</button>
+  <p><button class="link" type="button" id="gateBack">← înapoi la joc</button></p>
+ </form>
+</section>
+
+<!-- ============ GM: PANEL ============ -->
+<style>
+#gm{padding:62px 14px 60px}
+.gmw{max-width:980px;margin:0 auto}
+.gmTop{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.gmTop h2{color:var(--gold);font-size:clamp(26px,5vw,38px)}
+.conn{font-size:16px;color:var(--mute);display:flex;align-items:center;gap:.5em}
+.conn i{width:10px;height:10px;border-radius:50%;background:#6b5f4c;display:inline-block}
+.conn.ok i{background:var(--green);box-shadow:0 0 10px var(--green)}
+.live{display:grid;grid-template-columns:minmax(0,120px) minmax(0,1fr);gap:18px;margin-top:16px;padding:18px;border:1px solid var(--gold);background:radial-gradient(ellipse at 0 0,rgba(214,178,110,.12),transparent 60%)}
+.live img{width:100%;border-radius:6px;display:block}
+.live .where{font-family:Cinzel,serif;color:var(--gold);font-size:14px;letter-spacing:.08em}
+.live .read{font-size:clamp(20px,2.6vw,24px);line-height:1.45;margin:.35em 0 .2em}
+.live .read b{color:var(--gold);font-weight:500}
+.live .lab{font-size:14px;color:var(--mute);font-style:italic}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.stat{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:16px;color:var(--mute)}
+.stat b{font-family:Cinzel,serif;color:var(--ink);font-weight:500}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:22px 0 0;padding-bottom:6px;scroll-snap-type:x mandatory}
+.tabs button{flex:none;scroll-snap-align:start;background:none;border:1px solid rgba(214,178,110,.25);color:var(--mute);padding:.4em .9em;min-height:44px;font-family:Cinzel,serif;font-size:14px;letter-spacing:.05em}
+.tabs button.on{border-color:var(--gold);color:var(--bg);background:var(--gold)}
+.tabs button.ok::after{content:" ✓"}
+.pane{border:1px solid rgba(214,178,110,.2);border-top:0;padding:18px}
+.pane h3{font-size:22px;color:var(--ink)}
+.pane h4{font-family:Cinzel,serif;font-weight:500;color:var(--gold);font-size:14px;letter-spacing:.08em;margin:1.4em 0 .4em}
+.pane .sub{color:var(--mute);font-style:italic}
+.pgrid{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:18px}
+@media(max-width:600px){.pgrid{grid-template-columns:minmax(0,1fr)}.pgrid>img{max-width:130px}.live{grid-template-columns:minmax(0,80px) minmax(0,1fr);padding:14px}}
+.pgrid>img{width:100%;border-radius:8px}
+.ansBig{font-family:Cinzel,serif;font-size:clamp(30px,6vw,44px);color:var(--gold);letter-spacing:.2em}
+.readBox{border-left:2px solid var(--gold);padding:.3em 0 .3em 1em;font-size:20px}
+.hl{list-style:none;margin:0;padding:0}
+.hl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:.5em 0;border-top:1px solid rgba(214,178,110,.12)}
+.hl li.sent{color:var(--mute)}
+.hl li .n{font-family:Cinzel,serif;color:var(--gold);font-size:13px;margin-right:.4em}
+textarea.wh{width:100%;min-height:80px;background:rgba(0,0,0,.35);border:1px solid var(--gold2);color:var(--ink);font:18px/1.4 "Cormorant Garamond",serif;padding:.6em}
+.fld{display:block;margin-top:1em;color:var(--mute);font-size:16px}
+.fld input[type=text],.fld input[type=password]{width:100%;background:rgba(0,0,0,.35);border:1px solid var(--gold2);color:var(--ink);font:18px "Cormorant Garamond",serif;padding:.5em .6em;min-height:44px;margin-top:.3em}
+.steps{margin:.3em 0 0;padding-left:1.2em}.steps li{margin:.25em 0}
+.toast{position:fixed;left:50%;top:60px;translate:-50% 0;background:var(--gold);color:var(--bg);padding:.5em 1.1em;font-family:Cinzel,serif;font-size:14px;z-index:30;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+<section class="screen" id="gm">
+ <div class="gmw">
+  <div class="gmTop">
+   <div><div class="kind" style="margin:0">Doar pentru tine</div><h2>Masa cititorului</h2></div>
+   <div class="conn" id="conn"><i></i><span>Caut ecranul jocului…</span></div>
+  </div>
+  <form class="row" id="pcBox" hidden style="margin-top:12px"><label for="pcIn" class="note">Codul de pe ecranul jocului</label><input id="pcIn" inputmode="numeric" maxlength="4" autocomplete="off" style="width:7em;background:rgba(0,0,0,.35);border:1px solid var(--gold2);color:var(--ink);font:22px Cinzel,serif;letter-spacing:.2em;text-align:center;min-height:44px"><button class="btn sm solid" type="submit">Conectează</button></form>
+  <div class="live" id="live"></div>
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div class="pane" id="pane"></div>
+  <p style="text-align:center;margin-top:24px"><button class="link" id="gmExit">ieși din masa cititorului</button></p>
+ </div>
+ <div class="toast" id="toast"></div>
+</section>
+
+<script>
+{
+/* =================== DATA =================== */
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SYM={st:{name:'Steaua',img:'m17',num:'XVII',steps:2},lu:{name:'Luna',img:'m18',num:'XVIII',steps:5},so:{name:'Soarele',img:'m19',num:'XIX',steps:8}};
+const A26=()=>'<div class="alpha">'+[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map((c,i)=>`<span><b>${c}</b><i>${i+1}</i></span>`).join('')+'</div>';
+
+const BEATS=[
+ {img:'m00',num:'0',ro:'Nebunul',pos:'Sosirea',text:'Ați intrat într-o casă în care n-ați mai fost niciodată. Pe masă ard două lumânări, iar ceasul de pe perete arată 23:59:59. Nu se mișcă.'},
+ {img:'m03',num:'III',ro:'Împărăteasa',pos:'Gazda',text:'Aici a locuit Ilinca, cea care citea în cărți. În nopțile lungi de iarnă își chema toată familia la masă. Cu un minut înainte de miezul nopții întorcea o carte, și nimeni nu mai scotea o vorbă până bătea ceasul. Ea îi spunea „minutul nostru”.'},
+ {img:'m16',num:'XVI',ro:'Turnul',pos:'Ruptura',text:'Într-un an, masa a rămas goală. Fiecare avea altceva de făcut, în altă parte. Ilinca a așteptat până la ultima secundă, apoi a pus degetul pe secundar și a oprit ceasul. „Timpul n-are niciun rost dacă nu-l petrecem împreună”, a spus.'},
+ {img:'m20',num:'XX',ro:'Judecata',pos:'Chemarea',text:'A ascuns ultima secundă în șase cărți și le-a lăsat pe masă, cu fața în jos. Ceasul va porni din nou doar pentru cei care se așază la masă împreună și le dezleagă. În seara asta, voi sunteți aceia.'}
+];
+
+const CARDS=[
+{id:'mag',img:'m01',num:'I',ro:'Magicianul',dom:'O scrisoare',kind:'Observație',title:'Scrisoarea cu dublu fund',sym:['st','so'],ans:['ECOU'],
+ lead:'Magicianul nu ascunde nimic: totul îi stă pe masă, la vedere. Printre uneltele lui a rămas o scrisoare de la Ilinca.',
+ body:()=>`<style>.letter{background:var(--paper);color:var(--paperInk);padding:clamp(18px,3vw,34px);font-size:clamp(19px,2.2vw,22px);line-height:1.6;font-style:italic;box-shadow:0 12px 30px rgba(0,0,0,.5);border-radius:2px;max-width:36em;background-image:radial-gradient(ellipse at 20% 10%,rgba(255,255,255,.35),transparent 50%),radial-gradient(ellipse at 90% 95%,rgba(120,80,30,.18),transparent 60%)}.letter .sig{text-align:right;margin-top:.6em}.letter .marks{border-top:1px solid rgba(42,31,20,.3);margin-top:1em;padding-top:.6em;font-style:normal;font-family:Cinzel,serif;font-size:clamp(16px,2vw,19px);letter-spacing:.12em;display:flex;gap:1.4em;flex-wrap:wrap;justify-content:center}</style>
+ <div class="letter"><p style="margin:0 0 .6em">Dragii mei,</p>Dacă citiți rândurile astea, înseamnă că ați venit în sfârșit, iar eu am obosit să mai aștept. Nu vă speriați de liniștea din casă: orice cameră goală păstrează ceva din cei care au râs cândva în ea. Am lăsat cărțile exact cum au căzut, cu fața în jos, ca să le întoarceți voi. Unele vă vor părea grele, altele ușoare, dar niciuna nu minte. Căutați cu răbdare, ca o umbră care așteaptă lumina, și o să înțelegeți singuri de ce am oprit ceasul.<div class="sig">— Ilinca</div><div class="marks"><span>I · 12</span><span>III · 3</span><span>II · 8</span><span>V · 6</span></div></div>
+ <p class="inscr">Ce e scris mărunt, jos de tot, nu e acolo din întâmplare.</p>
+ <p class="note">„Dragii mei” și semnătura nu se pun la socoteală.</p>`,
+ how:['Jos, sub semnătură, sunt patru perechi: un număr roman și unul obișnuit.','Numărul roman arată fraza, celălalt arată al câtelea cuvânt din frază.','I·12 → „eu”, III·3 → „cărțile”, II·8 → „orice”, V·6 → „umbră”.','Primele litere ale celor patru cuvinte formează răspunsul: E-C-O-U.'],
+ hints:['Scrisoarea se citește de două ori. A doua oară, porniți de jos, de la numere.','Numerele romane numără ceva mai mare decât cuvintele.','I · 12 înseamnă: prima frază, al doisprezecelea cuvânt.','Cele patru cuvinte sunt: eu, cărțile, orice, umbră. Acum uitați-vă doar la prima lor literă.'],
+ sol:'ECOU — eu · cărțile · orice · umbră.',
+ frag:'Ilinca a învățat să citească în cărți de la bunica ei, într-o iarnă în care zăpada le troienise ușa. Prima carte pe care a întors-o a fost Magicianul. De atunci spunea că lucrurile importante nu se ascund niciodată: stau la vedere și așteaptă să le observe cineva.'},
+
+{id:'pre',img:'m02',num:'II',ro:'Marea Preoteasă',dom:'Cifre în oglindă',kind:'Criptografie',title:'Sulul din oglindă',sym:['st','lu'],ans:['UMBRA'],
+ lead:'Marea Preoteasă păzește lucrurile care nu se spun cu voce tare. Pe genunchi ține un sul cu două rânduri de numere: unul pe care îl putem citi și unul pe care nu.',
+ body:()=>`<div class="panel"><div class="code"><small>Un cuvânt pe care îl știm</small>TIMP &nbsp;→&nbsp; 11 · 14 · 18 · 07</div><div class="code" style="margin-top:1em"><small>Mesajul ei</small>26 · 09 · 25 · 14 · 06</div></div>
+ <p class="inscr">Oglinda întoarce totul: și literele, și cuvântul.</p>${A26()}`,
+ how:['Alfabetul e întors ca în oglindă: A primește 26, B primește 25 și tot așa. Numărul unei litere plus locul ei în alfabet dau mereu 27.','Și cuvântul e întors: TIMP a fost scris de la coadă la cap (P-M-I-T) și abia apoi transformat în numere.','26 → A, 09 → R, 25 → B, 14 → M, 06 → U, adică ARBMU.','Citit de la coadă la cap: UMBRA.'],
+ hints:['Comparați TIMP cu numerele lui. Literele nu au numerele obișnuite.','Gândiți-vă la A și Z. Într-o oglindă, primul devine ultimul.','Fiecare literă are o pereche, iar împreună dau mereu 27. De exemplu, 11 merge cu 16, adică P.','TIMP a fost întâi întors (P-M-I-T) și abia apoi transformat în numere. Faceți la fel, invers.'],
+ sol:'UMBRA — 26 → A, 09 → R, 25 → B, 14 → M, 06 → U, citit invers.',
+ frag:'Minutul de dinainte de miezul nopții era al familiei și al nimănui altcuiva. Toată lumea lăsa jos ce avea în mână și asculta ceasul. Ilinca spunea că un minut de liniște petrecut împreună valorează cât o zi întreagă.'},
+
+{id:'her',img:'m09',num:'IX',ro:'Pustnicul',dom:'Un lacăt',kind:'Logică',title:'Felinarul încuiat',sym:['lu','so'],ans:['472'],lock:true,
+ lead:'Pustnicul nu ghicește niciodată nimic. Felinarul lui e prins cu un lacăt cu trei cifre, toate diferite. Alții au încercat să-l deschidă înaintea voastră, iar el a notat fiecare încercare.',
+ body:()=>`<style>.log{width:100%;max-width:520px;border-collapse:collapse;font-size:18px}.log th{font-weight:500;color:var(--mute);text-align:center;padding:.4em;font-size:16px;line-height:1.2}.log td{text-align:center;padding:.5em;border-top:1px solid rgba(214,178,110,.18)}.log td:first-child{font-family:Cinzel,serif;font-size:24px;letter-spacing:.3em}.lock{display:flex;gap:12px;align-items:center;margin-top:1.4em;flex-wrap:wrap}.wheel{display:flex;flex-direction:column;align-items:center;border:1px solid var(--gold2);background:rgba(0,0,0,.35);border-radius:3px}.wheel button{background:none;border:0;color:var(--gold);width:64px;height:44px;font-size:18px}.wheel output{font-family:Cinzel,serif;font-size:42px;line-height:1;width:64px;text-align:center;padding:.15em 0;border-block:1px solid rgba(214,178,110,.25)}</style>
+ <div class="panel" style="overflow-x:auto"><table class="log"><thead><tr><th>Încercarea</th><th>Cifre bune, la locul lor</th><th>Cifre bune, dar mutate</th></tr></thead><tbody>${[['417',1,1],['238',0,1],['650',0,0],['294',0,2],['814',0,1]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table></div>
+ <p class="inscr">Nimic de aici nu trebuie ghicit.</p>
+ <div class="lock" id="lock">${[0,1,2].map(i=>`<div class="wheel"><button type="button" data-w="${i}" data-d="1" aria-label="Cifra ${i+1} în sus">▲</button><output id="w${i}">0</output><button type="button" data-w="${i}" data-d="-1" aria-label="Cifra ${i+1} în jos">▼</button></div>`).join('')}<button class="btn solid" type="button" id="lockGo">Deschide</button></div>`,
+ how:['650: niciuna dintre cifrele 6, 5, 0 nu e în cod.','294 are două cifre bune, ambele mutate. 4 apare și în 417 și în 814.','Din 294 și 814 știm că 4 nu stă pe ultimul loc. Deci în 417 cifra de pe locul bun e 4: codul începe cu 4, 7 e bună dar mutată, 1 lipsește.','7 nu e nici primul, nici ultimul: e la mijloc. A doua cifră bună din 294 e 2, care nu stă primul (238) → ultimul. Codul: 472.'],
+ hints:['Începeți cu ce știți sigur că lipsește.','Încercarea 650 vă scapă de trei cifre dintr-odată.','Cifra 4 apare în trei încercări. Urmăriți pe ce poziții nu are voie să stea.','Codul începe cu 4. Cifra 7 e în cod, dar nu pe ultimul loc. Ultima cifră o găsiți în 294.'],
+ sol:'472.',
+ frag:'În noaptea în care n-a venit nimeni, Ilinca a ținut felinarul aprins la fereastră până dimineața. Nu era supărată că rămăsese singură. Era tristă că nimeni nu observase cât de repede trece timpul.'},
+
+{id:'whe',img:'m10',num:'X',ro:'Roata Norocului',dom:'Semnale',kind:'Descifrare',title:'Clopotul din ultimul minut',sym:['lu','so'],ans:['NOROC'],
+ lead:'Roata Norocului se învârte pentru toată lumea. În ultimul minut, clopotul din turn a bătut de cinci ori. Cineva a notat fiecare semnal pe câte o foaie, dar foile s-au amestecat.',
+ body:()=>`<style>.sig{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 16px;align-items:center}.sig .ts{font-family:Cinzel,serif;color:var(--gold);font-size:18px}.sig .dots{font-size:22px;letter-spacing:.12em;white-space:nowrap}.sig .dots i{display:inline-block;width:26px}.sig button{background:none;border:1px solid var(--gold2);color:var(--gold);border-radius:50%;width:44px;height:44px;font-size:15px}.poly{border-collapse:collapse;margin-top:.4em}.poly td,.poly th{width:44px;height:40px;text-align:center;border:1px solid rgba(214,178,110,.2);font-family:Cinzel,serif;font-size:18px}.poly th{color:var(--gold);font-weight:500;border:0}.pw{display:flex;gap:clamp(18px,4vw,40px);flex-wrap:wrap;align-items:flex-start}</style>
+ <div class="pw"><div class="panel" style="flex:1 1 280px"><div class="sig">${[['23:59:30',4,2],['23:59:10',3,3],['23:59:50',1,3],['23:59:20',3,4],['23:59:40',3,4]].map(s=>`<span class="ts">${s[0]}</span><span class="dots">${'●'.repeat(s[1])}<i></i>${'●'.repeat(s[2])}</span><button type="button" data-a="${s[1]}" data-b="${s[2]}" aria-label="Ascultă semnalul de la ${s[0]}">▶</button>`).join('')}</div></div>
+ <div><table class="poly" aria-label="Tabla Ilincăi"><tr><th></th>${[1,2,3,4,5].map(n=>`<th>${n}</th>`).join('')}</tr>${['ABCDE','FGHIK','LMNOP','QRSTU','VWXYZ'].map((r,i)=>`<tr><th>${i+1}</th>${[...r].map(c=>`<td>${c==='I'?'I/J':c}</td>`).join('')}</tr>`).join('')}</table><p class="note" style="margin:.5em 0 0">I și J stau în aceeași căsuță.</p></div></div>
+ <p class="inscr">Întâi ora. Apoi locul.</p>`,
+ how:['Semnalele se așază în ordinea orei: :10, :20, :30, :40, :50.','Fiecare semnal are două grupuri de bătăi: primul arată rândul din tablă, al doilea coloana.','3·3 → N, 3·4 → O, 4·2 → R, 3·4 → O, 1·3 → C.','Răspunsul: NOROC.'],
+ hints:['Orele de pe foi nu sunt puse acolo degeaba.','Așezați semnalele în ordinea orei.','Fiecare semnal are două grupuri de bătăi: primul arată rândul din tablă, al doilea coloana.','Primul semnal, cel de la 23:59:10, are 3 și 3: rândul trei, coloana trei. Asta e N.'],
+ sol:'NOROC — 3·3 N, 3·4 O, 4·2 R, 3·4 O, 1·3 C.',
+ frag:'Ceasul nu s-a stricat niciodată. Ilinca l-a oprit cu mâna ei și a împărțit ultima secundă în trei lumini: Steaua, Luna și Soarele. Le-a ascuns în cărți, ca să nu le poată găsi un om singur.'},
+
+{id:'jus',img:'m11',num:'XI',ro:'Dreptatea',dom:'Martori',kind:'Deducție',title:'Altarul răvășit',sym:['st','so'],ans:['SFINX'],order:true,
+ lead:'Cineva a umblat pe altarul Dreptății și a mutat cele cinci obiecte. Patru martori au văzut cum stăteau înainte. Sub fiecare obiect e scris un număr.',
+ body:()=>`<style>.wit{margin:0;padding-left:1.2em}.wit li{margin:.35em 0}.alt{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:1.2em 0 .4em}.ob{border:1px solid var(--gold2);background:rgba(0,0,0,.3);min-height:120px;border-radius:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 4px;transition:transform .2s,border-color .2s,box-shadow .4s}.ob svg{width:44px;height:44px;stroke:var(--gold);fill:none;stroke-width:1.4}.ob .nm{font-size:15px;line-height:1.1;text-align:center;overflow-wrap:anywhere}.ob .nr{font-family:Cinzel,serif;font-size:20px;color:var(--mute)}.ob.sel{border-color:#fff;transform:translateY(-6px)}.alt.ok .ob{border-color:var(--gold);box-shadow:0 0 22px rgba(214,178,110,.35)}.alt.ok .nr{color:var(--gold)}.lr{display:flex;justify-content:space-between;color:var(--mute);font-size:14px}@media(max-width:560px){.alt{gap:5px}.ob .nm{font-size:12px}.ob svg{width:32px;height:32px}}</style>
+ <div class="panel"><ol class="wit"><li>„Clepsidra stătea între sabie și pentaclu, lipită de amândouă.”</li><li>„Bagheta era undeva la dreapta pentaclului.”</li><li>„Cupa și pentaclul nu se atingeau.”</li><li>„Cupa era undeva la stânga sabiei.”</li></ol></div>
+ <p class="note">Atingeți două obiecte ca să le schimbați între ele.</p><div class="alt" id="alt"></div><div class="lr"><span>stânga</span><span>dreapta</span></div>
+ <p class="inscr">Când fiecare lucru e la locul lui, numerele devin litere.</p>`,
+ how:['Clepsidra are de o parte sabia, de cealaltă pentaclul: cele trei formează un bloc.','Cupa stă la stânga sabiei și nu atinge pentaclul, deci blocul e Sabie–Clepsidră–Pentaclu, iar cupa vine înaintea lui.','Bagheta e la dreapta pentaclului, deci ultima. Ordinea: Cupa, Sabia, Clepsidra, Pentaclul, Bagheta.','Numerele 19·06·09·14·24 devin litere (A=1, B=2…): S·F·I·N·X.'],
+ hints:['Mutați obiectele pe ecran pe măsură ce citiți martorii. E mai ușor decât să le țineți minte.','Începeți cu clepsidra: ea și cei doi vecini ai ei formează un bloc de trei.','Cupa trebuie să stea la stânga sabiei, bagheta la dreapta pentaclului. Cum trebuie întors blocul ca să încapă amândouă?','Ordinea e: Cupa, Sabia, Clepsidra, Pentaclul, Bagheta. Acum transformați numerele în litere: 1 e A, 2 e B…'],
+ sol:'SFINX — 19 S, 06 F, 09 I, 14 N, 24 X.',
+ frag:'Ilinca a lăsat cărțile așa încât nimeni să nu le poată dezlega pe toate de unul singur. Unul citește, altul observă, al treilea leagă lucrurile. Așa fusese mereu la masa ei, și așa voia să rămână.'},
+
+{id:'han',img:'m12',num:'XII',ro:'Spânzuratul',dom:'Perspectivă',kind:'Gândire în spațiu',title:'Lumea pe dos',sym:['st','lu'],ans:['ZORI'],grille:true,
+ lead:'Spânzuratul atârnă cu capul în jos, liniștit, ca și cum ar ști ceva ce noi nu știm. Lângă el sunt o grilă de litere și un văl de hârtie cu patru ferestre decupate.',
+ body:()=>`<style>.gr{display:flex;gap:clamp(16px,4vw,40px);flex-wrap:wrap;align-items:flex-start}.box{position:relative;width:min(280px,72vw);aspect-ratio:1}.letters,.veil{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr)}.letters span{display:grid;place-items:center;font-family:Cinzel,serif;font-size:clamp(28px,6vw,40px);border:1px solid rgba(214,178,110,.15);transition:color .4s}.veil{transition:transform .7s cubic-bezier(.4,.2,.2,1)}.veil i{background:var(--paper);background-image:radial-gradient(circle at 30% 30%,rgba(255,255,255,.3),transparent 60%);border:1px solid rgba(42,31,20,.15)}.veil i.h{background:transparent;border:2px solid var(--paperInk);box-shadow:inset 0 0 0 1px rgba(233,220,192,.6)}.veil b{position:absolute;left:8px;top:6px;font-family:Cinzel,serif;color:var(--paperInk);font-size:15px}.lone{position:relative;width:min(160px,42vw);aspect-ratio:1}.ctrls{display:flex;gap:10px;flex-wrap:wrap;margin-top:1em}.box.covered .letters span{color:rgba(239,230,210,.12)}.box.covered .letters span.vis{color:var(--ink);text-shadow:0 0 14px rgba(214,178,110,.6)}</style>
+ <div class="gr"><div class="box" id="gbox"><div class="letters" id="gl"></div></div><div><div class="lone" id="lone"></div><p class="note" style="margin:.5em 0 0;max-width:12em">Vălul Ilincăi</p></div></div>
+ <div class="ctrls"><button class="btn" type="button" id="vPut">Așază vălul peste grilă</button><button class="btn" type="button" id="vRot">Rotește vălul ↻</button></div>
+ <p class="inscr">Priviți lumea așa cum o văd eu. Ferestrele se citesc rând cu rând, de sus în jos.</p>`,
+ how:['Vălul se așază peste grilă. Prin cele patru ferestre se văd patru litere.','La fiecare rotire apar alte litere. Trei poziții dau litere fără sens.','Întors cu capul în jos (rotit de două ori), ca Spânzuratul, vălul arată Z, O, R, I.','Răspunsul: ZORI.'],
+ hints:['Vălul nu e acolo de decor. Puneți-l peste grilă.','La fiecare rotire apar alte patru litere. Doar o poziție spune ceva.','Uitați-vă la carte: cum vede lumea Spânzuratul?','Rotiți vălul de două ori, ca să ajungă cu capul în jos. Citiți ferestrele rând cu rând.'],
+ sol:'ZORI — vălul întors cu 180°.',
+ frag:'Înainte să plece, Ilinca a mai spus un singur lucru: „Cel care le citește celorlalți cu voce tare devine, pentru o seară, cititorul.” Toți au crezut că glumește.'}
+];
+const CLOCK={hints:['Fiecare lumină are un număr, iar cadranul are litere. Numărul vă spune câți pași să faceți.','Miezul nopții e sus, la XII. „Înapoi” înseamnă în sens invers acelor de ceasornic.','Steaua poartă 2. De la XII, doi pași înapoi ajungeți la X, unde e litera N.','Ordinea e dată de numerele romane de pe cărți: XVII Steaua, XVIII Luna, XIX Soarele.'],sol:'NOI — X, VII și IV.',
+ how:['Fiecare lumină are un număr: Steaua 2, Luna 5, Soarele 8.','De la XII se numără înapoi, invers acelor: 2 pași → X, 5 pași → VII, 8 pași → IV.','Literele de acolo: N (la X), O (la VII), I (la IV).','Ordinea vine din numerele romane ale cărților: XVII, XVIII, XIX → N-O-I. Capcanele: ION (ordine greșită) și T-R-U (în sensul acelor).']};
+const DIAL={1:'E',2:'T',3:'A',4:'I',5:'R',6:'S',7:'O',8:'U',9:'L',10:'N',11:'C',12:'M'};
+const TIERS=[60,120,180,240,300];
+const WRONG=['Cartea tace.','Nu e asta.','Încă nu.','Mai uitați-vă o dată.','Cartea nu se lasă păcălită.'];
+const DEF_DED='Pentru Melissa și pentru familia ei.\nMulțumesc pentru seara asta.';
+const DEF_PW='cititorul';
+
+/* =================== STATE =================== */
+const KEY='ultima-citire-v1';
+const $=id=>document.getElementById(id);
+const fresh=()=>({scr:'intro',solved:[],opened:{},hints:{},wh:{},start:null,end:null,paused:null,bonus:0,sound:true,extra:false,order:null,veil:{on:false,r:0},lock:[0,0,0],picks:[],cur:null,ps:-1,fs:0});
+let S=fresh();
+let cfg={ded:DEF_DED,name:'Andrei',photo:null,pw:DEF_PW};
+try{const c=JSON.parse(localStorage.getItem(KEY+'-cfg')||'null');if(c)cfg=Object.assign(cfg,c)}catch(e){}
+const saveCfg=()=>{try{localStorage.setItem(KEY+'-cfg',JSON.stringify(cfg));return true}catch(e){return false}};
+const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]/g,'').toUpperCase();
+let MODE='game';
+
+/* =================== BUS (same device + room) =================== */
+let bc=null,room=null;
+try{bc=new BroadcastChannel('ultima-citire')}catch(e){}
+const H={};const on=(t,f)=>(H[t]=H[t]||[]).push(f);const fire=(t,d)=>(H[t]||[]).forEach(f=>f(d));
+function send(t,d){try{bc&&bc.postMessage({t,d})}catch(e){}if(room)room.emit(t,d).catch(()=>{});peerSend(t,d)}
+/* PeerJS: links the reader's phone to the game when the page runs outside Claude (e.g. GitHub Pages) */
+let peer=null,conns=[],pCode=null,pState='off';
+const peerSend=(t,d)=>{for(const c of conns){try{if(c.open)c.send({t,d})}catch(e){}}};
+function loadPeer(){return new Promise(r=>{if(window.Peer)return r(true);const sc=document.createElement('script');sc.src='vendor/peerjs.min.js';sc.onload=()=>r(!!window.Peer);sc.onerror=()=>r(false);document.head.appendChild(sc)})}
+function wire(c){conns.push(c);c.on('data',m=>{if(m&&typeof m==='object'&&typeof m.t==='string')fire(m.t,m.d)});c.on('close',()=>{conns=conns.filter(x=>x!==c);if(MODE==='gm'){pState='lost';gmConn()}});c.on('open',()=>{if(MODE==='game')pub();else{pState='ok';send('ping',{});gmConn()}})}
+async function hostPeer(tries=0){if(room||location.protocol==='file:'&&!navigator.onLine)return;if(!await loadPeer())return;
+ try{pCode=localStorage.getItem(KEY+'-code')}catch(e){}
+ if(!pCode||tries>1){pCode=String(1000+Math.floor(Math.random()*9000));try{localStorage.setItem(KEY+'-code',pCode)}catch(e){}}
+ try{peer&&peer.destroy()}catch(e){}
+ peer=new Peer('ultima-citire-'+pCode);
+ peer.on('open',()=>{pState='ok';const l=$('codeLine');l.hidden=false;l.textContent='Codul pentru Masa cititorului: '+pCode});
+ peer.on('connection',wire);
+ peer.on('error',e=>{if(e&&e.type==='unavailable-id'&&tries<4)setTimeout(()=>hostPeer(tries+1),2500)});
+ peer.on('disconnected',()=>setTimeout(()=>{try{peer&&!peer.destroyed&&peer.reconnect()}catch(e){}},5000));
+}
+async function joinPeer(code){if(!await loadPeer()){pState='fail';gmConn();return}
+ try{peer&&peer.destroy()}catch(e){}conns=[];pState='wait';gmConn();
+ peer=new Peer();peer.on('open',()=>wire(peer.connect('ultima-citire-'+code,{reliable:true})));
+ peer.on('error',()=>{pState='fail';gmConn()});
+}
+if(bc)bc.onmessage=e=>e.data&&fire(e.data.t,e.data.d);
+setTimeout(()=>{if(!room&&MODE==='game')hostPeer()},window.claude?3500:300);
+(async()=>{try{room=await window.claude?.use?.('room')}catch(e){room=null}if(!room)return;try{peer&&peer.destroy()}catch(e){}$('codeLine').hidden=true;
+ room.on('cmd',m=>{if(!m.sameTab)fire('cmd',m.data)});
+ room.on('ping',m=>{if(!m.sameTab)fire('ping',m.data)});
+ room.onPeers(ch=>{for(const p of ch.peers){if(!p.sameTab&&p.presence&&p.presence.role==='game'&&p.presence.st)fire('st',p.presence.st)}if(MODE==='gm')gmConn()});
+ pub();
+})();
+function summary(){return{scr:S.scr,cur:S.cur,solved:S.solved,hints:S.hints,ps:S.ps,fs:S.fs,left:leftSec(),paused:!!S.paused,end:!!S.end,extra:S.extra,picks:S.picks,started:!!S.start,t:Date.now()}}
+let pubT=0;
+function pub(){if(MODE!=='game')return;const st=summary();try{bc&&bc.postMessage({t:'st',d:st})}catch(e){}peerSend('st',st);
+ if(room){const n=Date.now();if(n-pubT>250){pubT=n;room.presence({role:'game',st}).catch(()=>{})}else{clearTimeout(pub._t);pub._t=setTimeout(pub,260)}}}
+
+/* =================== SAVE / TIME =================== */
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}pub()}
+function elapsed(){if(!S.start)return 0;return Math.floor(((S.end||S.paused||Date.now())-S.start)/1000)}
+function leftSec(){return 20*60+(S.bonus||0)-elapsed()}
+const fmt=v=>{const a=Math.abs(v);return(v<0?'+':'')+String(Math.floor(a/60)).padStart(2,'0')+':'+String(a%60).padStart(2,'0')};
+
+/* =================== AUDIO =================== */
+let ac=null;
+function ctx(){if(!S.sound)return null;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){ac=null}return ac}
+function tone(f,t0,dur,g=.2,type='sine'){const a=ctx();if(!a)return;const o=a.createOscillator(),v=a.createGain();o.type=type;o.frequency.value=f;v.gain.setValueAtTime(0,a.currentTime+t0);v.gain.linearRampToValueAtTime(g,a.currentTime+t0+.01);v.gain.exponentialRampToValueAtTime(.0001,a.currentTime+t0+dur);o.connect(v).connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+dur+.05)}
+function bell(t0=0,f=392){[1,2.01,2.76,4.07,5.4].forEach((m,i)=>tone(f*m,t0,2.6/(i+1),.16/(i+1)))}
+function tick(t0=0){tone(2400,t0,.03,.08,'square');tone(1200,t0,.05,.05)}
+function swish(){const a=ctx();if(!a)return;const n=a.sampleRate*.5,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);const s=a.createBufferSource(),f=a.createBiquadFilter(),v=a.createGain();f.type='bandpass';f.frequency.setValueAtTime(600,a.currentTime);f.frequency.exponentialRampToValueAtTime(3200,a.currentTime+.4);v.gain.value=.25;s.buffer=b;s.connect(f).connect(v).connect(a.destination);s.start()}
+function chime(){[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,i*.12,1.8,.12))}
+function thud(){tone(110,0,.35,.3,'triangle');tone(82,0,.5,.2)}
+function strikes(a,b){for(let i=0;i<a;i++)bell(i*.45,440);for(let i=0;i<b;i++)bell(a*.45+.9+i*.45,330)}
+function sndUI(){$('sndT').textContent=S.sound?'Sunet':'Fără sunet';$('sndW').style.display=S.sound?'':'none'}
+
+/* =================== SKY =================== */
+const cv=$('sky'),cx=cv.getContext('2d');let stars=[];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function sizeSky(){const r=devicePixelRatio||1;cv.width=innerWidth*r;cv.height=innerHeight*r;cx.setTransform(r,0,0,r,0,0);stars=Array.from({length:Math.round(innerWidth*innerHeight/7000)},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*1.2+.2,p:Math.random()*6.28,s:.4+Math.random()}))}
+function drawSky(t){cx.clearRect(0,0,innerWidth,innerHeight);for(const s of stars){cx.globalAlpha=.25+.55*(.5+.5*Math.sin(s.p+t/1000*s.s));cx.fillStyle=s.r>1?'#f3dfae':'#cfc8e8';cx.beginPath();cx.arc(s.x,s.y,s.r,0,6.28);cx.fill()}if(!RM)requestAnimationFrame(drawSky)}
+addEventListener('resize',()=>{sizeSky();if(RM)drawSky(0)});
+
+/* =================== HELPERS =================== */
+function dialSVG(){const R=['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];
+ let o=`<svg viewBox="-130 -130 260 260"><circle r="124" fill="#110d20" stroke="#d6b26e" stroke-width="2"/><circle r="116" fill="none" stroke="#d6b26e" stroke-width=".6" opacity=".6"/>`;
+ for(let i=0;i<60;i++){const a=i*6*Math.PI/180,l=i%5?4:9;o+=`<line x1="${Math.sin(a)*112}" y1="${-Math.cos(a)*112}" x2="${Math.sin(a)*(112-l)}" y2="${-Math.cos(a)*(112-l)}" stroke="#d6b26e" stroke-width="${i%5?.6:1.4}"/>`}
+ R.forEach((r,i)=>{const a=i*30*Math.PI/180;o+=`<text x="${Math.sin(a)*88}" y="${-Math.cos(a)*88+5}" text-anchor="middle" font-family="Cinzel" font-size="14" fill="#efe6d2">${r}</text>`});
+ const hand=(deg,len,w,c)=>`<line x1="0" y1="10" x2="0" y2="${-len}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" transform="rotate(${deg})"/>`;
+ return o+hand(359.5,52,4,'#d6b26e')+hand(354,78,2.4,'#d6b26e')+hand(354,92,1,'#c4472f')+`<circle r="5" fill="#d6b26e"/></svg>`}
+const cardBtn=(img,up,extra='',inner='')=>`<div class="card${up?' up':''}${extra}"><div class="b"><svg viewBox="0 0 350 600"><use href="#back"/></svg></div><div class="f"><img src="img/${img}.jpg" alt=""></div>${inner}</div>`;
+function readerFace(){const ph=cfg.photo;return `<svg viewBox="0 0 350 600"><rect width="350" height="600" fill="#f4ecd8"/><rect x="16" y="16" width="318" height="568" fill="none" stroke="#1a1410" stroke-width="3"/>
+ ${ph?`<clipPath id="rc"><rect x="24" y="64" width="302" height="440"/></clipPath><image href="${ph}" x="24" y="64" width="302" height="440" preserveAspectRatio="xMidYMid slice" clip-path="url(#rc)"/>`:
+ `<rect x="24" y="64" width="302" height="440" fill="#f3d23a"/><circle cx="175" cy="210" r="78" fill="#f7f0d8" stroke="#1a1410" stroke-width="3"/>${[...Array(12)].map((_,i)=>{const a=i*Math.PI/6;return`<line x1="${175+Math.sin(a)*64}" y1="${210-Math.cos(a)*64}" x2="${175+Math.sin(a)*72}" y2="${210-Math.cos(a)*72}" stroke="#1a1410" stroke-width="3"/>`}).join('')}<line x1="175" y1="210" x2="175" y2="150" stroke="#1a1410" stroke-width="4"/><line x1="175" y1="210" x2="175" y2="160" stroke="#c4472f" stroke-width="2" transform="rotate(-8 175 210)"/>
+ <rect x="24" y="380" width="302" height="124" fill="#b6452c" stroke="#1a1410" stroke-width="3"/><rect x="96" y="320" width="22" height="64" fill="#f7f0d8" stroke="#1a1410" stroke-width="3"/><rect x="232" y="320" width="22" height="64" fill="#f7f0d8" stroke="#1a1410" stroke-width="3"/><path d="M107 292c8 12 10 18 10 22a10 10 0 0 1-20 0c0-4 2-10 10-22zM243 292c8 12 10 18 10 22a10 10 0 0 1-20 0c0-4 2-10 10-22z" fill="#f6a623" stroke="#1a1410" stroke-width="2.5"/>
+ <g fill="#f7f0d8" stroke="#1a1410" stroke-width="2.5"><rect x="140" y="402" width="40" height="68" transform="rotate(-8 160 436)"/><rect x="172" y="404" width="40" height="68" transform="rotate(7 192 438)"/></g>`}
+ <rect x="24" y="64" width="302" height="440" fill="none" stroke="#1a1410" stroke-width="3"/>
+ <text x="175" y="48" text-anchor="middle" font-family="Cinzel,serif" font-size="30" font-weight="700" fill="#1a1410">XXII</text>
+ <rect x="24" y="514" width="302" height="62" fill="#f7f0d8" stroke="#1a1410" stroke-width="3"/>
+ <text x="175" y="556" text-anchor="middle" font-family="Cinzel,serif" font-size="30" font-weight="700" fill="#1a1410" letter-spacing="2">THE READER.</text></svg>`}
+
+/* =================== ROUTING =================== */
+const ROUTE={intro:'inceput',story:'poveste',room:'masa',clock:'ceas',finale:'final',gate:'cititor',gm:'cititor'};
+let want='';
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
+ if(MODE==='game'){S.scr=id;save()}
+ const h=id==='puzzle'?'carte-'+S.cur:ROUTE[id];
+ want=h;if(location.hash.slice(1)!==h)location.hash=h;
+ scrollTo(0,0);
+ $('clockTxt').classList.toggle('on',MODE==='game'&&id!=='intro'&&id!=='story'&&!!S.start);
+ $('bar').style.display=(id==='gm'||id==='gate')?'none':'';
+}
+addEventListener('hashchange',()=>{if(location.hash.slice(1)===want)return;route(location.hash.slice(1))});
+function route(h){
+ if(h==='cititor'){openGate();return}
+ if(MODE==='gm'){return}
+ if(h==='poveste'){goStory(Math.max(0,Math.min(S.ps,BEATS.length-1)));return}
+ if(h==='masa'){goRoom();return}
+ if(h.startsWith('carte-')&&byId(h.slice(6))){openPuzzle(h.slice(6));return}
+ if(h==='ceas'){if(S.solved.length>=3)goClock();else goRoom();return}
+ if(h==='final'){if(S.end)goFinale(true);else goRoom();return}
+ show('intro');buildIntro();
+}
+
+/* =================== INTRO & STORY =================== */
+function buildIntro(){let o='';[-34,-20,-7,7,20,34].forEach(d=>o+=`<div class="fan" style="transform:translateX(-50%) rotate(${d}deg)"><svg viewBox="0 0 350 600"><use href="#back"/></svg></div>`);$('hero').innerHTML=o+`<div class="dial">${dialSVG()}</div>`}
+$('start').onclick=()=>{ctx();tick();goStory(-1)};
+$('skip').onclick=()=>{ctx();S.ps=BEATS.length;goRoom()};
+$('howBtn').onclick=()=>{try{$('how').showModal()}catch(e){$('how').setAttribute('open','')}};
+$('howX').onclick=()=>$('how').close();
+function goStory(n){S.ps=n;show('story');drawStory(false)}
+function drawStory(anim){
+ $('spread').innerHTML=BEATS.map((b,i)=>`<div class="slot${S.ps>=0&&i!==S.ps?' dim':''}">${cardBtn(b.img,anim&&i===S.ps?false:i<=S.ps)}<div class="pos">${b.pos}</div></div>`).join('');
+ if(anim){const c=$('spread').children[S.ps]?.querySelector('.card');if(c)requestAnimationFrame(()=>requestAnimationFrame(()=>c.classList.add('up')))}
+ const b=BEATS[S.ps];
+ $('narr').innerHTML=b?`<div class="who">${b.num} · ${b.ro}</div><p>${b.text}</p>`:`<p style="color:var(--mute);font-style:italic">Patru cărți spun ce s-a întâmplat în casa asta. Întoarceți-le pe rând și citiți-le cu voce tare.</p>`;
+ $('stNext').textContent=S.ps<0?'Întoarce prima carte':S.ps<BEATS.length-1?'Următoarea carte':'Așezați-vă la masă';
+ $('stBack').style.visibility=S.ps<0?'hidden':'visible';
+}
+function storyStep(d){const n=S.ps+d;if(n>=BEATS.length){goRoom();return}if(n<-1){show('intro');buildIntro();return}S.ps=n;save();if(d>0)swish();drawStory(d>0)}
+$('stNext').onclick=()=>{ctx();storyStep(1)};
+$('stBack').onclick=()=>storyStep(-1);
+
+/* =================== TIMER =================== */
+setInterval(()=>{if(MODE==='gm'){gmTick();return}if(!S.start)return;const l=leftSec(),el=$('clockTxt');el.innerHTML=fmt(l)+(S.paused?' <small>în pauză</small>':'');el.classList.toggle('over',l<0);if(S.cur)hintTick();if(Date.now()%2000<1000)pub()},1000);
+
+/* =================== ROOM =================== */
+const byId=id=>CARDS.find(c=>c.id===id);
+const have=()=>{const s=new Set();S.solved.slice(0,3).forEach(id=>byId(id).sym.forEach(x=>s.add(x)));return s};
+function goRoom(){if(!S.start)S.start=Date.now();S.cur=null;show('room');renderRoom()}
+function renderRoom(){
+ $('table').innerHTML=CARDS.map(c=>{const up=S.opened[c.id]||S.solved.includes(c.id),done=S.solved.includes(c.id);
+  return `<div class="slot"><button class="card${up?' up':''}${done?' done':''}" data-id="${c.id}" aria-label="${up?c.ro:'Carte cu fața în jos: '+c.dom}"><div class="b"><svg viewBox="0 0 350 600"><use href="#back"/></svg></div><div class="f"><img src="img/${c.img}.jpg" alt=""></div>${done?'<span class="seal">✓</span>':''}</button>
+  <div class="lbl">${up?`<b>${c.num} · ${c.ro}</b>`:''}${done?'<span class="st">dezlegată</span>':up?'începută':c.dom}</div></div>`}).join('');
+ const h=have();
+ $('tray').innerHTML=Object.entries(SYM).map(([k,s])=>`<div class="tok${h.has(k)?' got':''}"><div class="im">${h.has(k)?`<img src="img/${s.img}.jpg" alt="${s.name}"><span class="n">${s.steps}</span>`:'?'}</div><div>${h.has(k)?s.name:'—'}</div></div>`).join('');
+ const n=Math.min(S.solved.length,3);
+ let foot='';
+ if(S.extra){$('roomH').textContent='Celelalte cărți';$('roomSub').textContent='Ceasul merge din nou. Acum puteți afla ce ascundeau și restul cărților.';foot=`<button class="btn" id="toFin">Înapoi la final</button>`}
+ else if(n>=3){$('roomH').textContent='Aveți toate cele trei lumini';$('roomSub').textContent='Ceasul vă așteaptă.';foot=`<button class="btn solid" id="toClock">Mergeți la ceas</button>`}
+ else{$('roomH').textContent='Alegeți trei cărți';$('roomSub').textContent='Ilinca a împărțit ultima secundă în trei lumini: Steaua, Luna și Soarele. Fiecare carte dezlegată vă dă două dintre ele, așa că vă ajung oricare trei cărți. Puteți lăsa o carte și reveni la ea mai târziu.';foot=`Dezlegate: ${n} din 3`}
+ $('roomFoot').innerHTML=foot;
+ const tc=$('toClock');if(tc)tc.onclick=()=>{thud();goClock()};
+ const tf=$('toFin');if(tf)tf.onclick=()=>goFinale(true);
+}
+$('roomBack').onclick=()=>goStory(BEATS.length-1);
+$('table').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b)return;const id=b.dataset.id;
+ if(!S.extra&&S.solved.length>=3&&!S.solved.includes(id)){$('roomFoot').animate([{opacity:.3},{opacity:1}],{duration:600});return}
+ if(!b.classList.contains('up')){b.classList.add('up');swish();S.opened[id]=S.opened[id]||Date.now();save();setTimeout(()=>openPuzzle(id),RM?0:1000)}else openPuzzle(id)});
+
+/* =================== PUZZLE =================== */
+function openPuzzle(id){
+ const c=byId(id);if(!S.start)S.start=Date.now();S.cur=id;S.opened[id]=S.opened[id]||Date.now();
+ $('pzImg').src=`img/${c.img}.jpg`;$('pzImg').alt=`${c.ro}, arcana ${c.num}`;
+ $('pzRo').textContent=`${c.num} · ${c.ro}`;$('pzGives').textContent='Ascunde '+c.sym.map(k=>SYM[k].name).join(' și ');
+ $('pzKind').textContent=c.kind;$('pzTitle').textContent=c.title;
+ $('pzMain').innerHTML=`<p class="lead">${c.lead}</p>`+c.body();
+ $('msg').textContent='';$('ans').value='';
+ const solved=S.solved.includes(id);
+ $('ansForm').style.display=solved||c.lock?'none':'';
+ $('won').className='won';$('won').innerHTML='';$('hints')._h='';
+ show('puzzle');
+ if(solved)showWon(c,false);
+ if(c.order)setupOrder();if(c.grille)setupGrille();if(c.lock)setupLock(solved);
+ if(c.id==='whe')document.querySelectorAll('.sig button').forEach(b=>b.onclick=()=>{ctx();strikes(+b.dataset.a,+b.dataset.b)});
+ hintTick(true);
+}
+$('backBtn').onclick=()=>goRoom();
+$('ansForm').addEventListener('submit',e=>{e.preventDefault();const c=byId(S.cur);if(c.ans.includes(norm($('ans').value)))solve(c);else wrong($('msg'),$('ansForm'))});
+function wrong(m,el,txt){thud();m.textContent=txt||WRONG[Math.floor(Math.random()*WRONG.length)];el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
+function solve(c,quiet){if(!S.solved.includes(c.id))S.solved.push(c.id);save();if(!quiet){chime();setTimeout(()=>bell(0,523),500)}if(S.scr==='puzzle'&&S.cur===c.id){$('ansForm').style.display='none';const l=$('lock');if(l)l.style.display='none';$('msg').textContent='';showWon(c,!quiet)}}
+function showWon(c,fr){const w=$('won');const n=Math.min(S.solved.length,3);const toClock=!S.extra&&n>=3;
+ w.innerHTML=`<h3>${fr?'Sigiliul s-a rupt':'Cartea a vorbit'}</h3><p style="margin:.3em 0 0">Răspunsul era <b class="cz" style="color:var(--gold);letter-spacing:.2em">${c.ans[0]}</b>. Cartea vă dă două lumini:</p>
+ <div class="gift">${c.sym.map(k=>`<div class="tok got"><div class="im"><img src="img/${SYM[k].img}.jpg" alt=""><span class="n">${SYM[k].steps}</span></div><div>${SYM[k].name}</div></div>`).join('')}</div>
+ <p class="frag">${c.frag}</p>
+ <p class="note" style="margin:0 0 1em">${S.extra?'':toClock?'Aveți toate cele trei lumini. Ceasul vă așteaptă.':`Mai aveți de dezlegat ${3-n===1?'o carte':'două cărți'}.`}</p>
+ <button class="btn solid" id="wonBack">${toClock?'Mergeți la ceas':'Înapoi la masă'}</button>`;
+ w.classList.add('on');$('hints').innerHTML='';$('hints')._h='';
+ $('wonBack').onclick=()=>toClock?goClock():goRoom();
+ if(fr)w.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});
+}
+
+/* hints */
+function hintTick(force){
+ const id=S.cur;if(!id)return;const onClock=id==='__clock';
+ const host=onClock?$('ckHints'):$('hints');
+ if((!onClock&&S.solved.includes(id))||(onClock&&S.end)){host.innerHTML='';host._h='';return}
+ const src=onClock?CLOCK:byId(id);
+ const el=Math.floor((Date.now()-(S.opened[id]||Date.now()))/1000),shown=S.hints[id]||0;
+ const wait=(TIERS[shown]??0)-el;
+ const mm=w=>`${Math.floor(w/60)}:${String(w%60).padStart(2,'0')}`;
+ let btn='';
+ if(shown<4)btn=wait>0?`<span>Următorul semn poate fi cerut peste ${mm(wait)}.</span>`:`<button class="btn" id="hBtn">Cereți un semn (${shown+1} din 4)</button>`;
+ else if(shown===4)btn=wait>0?`<span>Dacă nici așa nu merge, peste ${mm(wait)} puteți cere soluția.</span>`:`<button class="btn" id="hBtn">Arată-ne soluția</button>`;
+ const ws=(S.wh[id]||[]).map(t=>`<li class="w">${esc(t)}</li>`).join('');
+ const list=src.hints.slice(0,Math.min(shown,4)).map(h=>`<li>${h}</li>`).join('')+ws+(shown>4?`<li class="sol">${src.sol}</li>`:'');
+ const html=`<div class="hintRow">${btn}</div>${list?`<ol>${list}</ol>`:''}`;
+ if(!force&&host._h===html)return;host._h=html;host.innerHTML=html;
+ const b=$('hBtn');if(b)b.onclick=()=>{S.hints[id]=shown+1;save();tone(660,0,.8,.08);hintTick(true)};
+}
+
+/* order puzzle */
+const OBJ={cupa:{n:'Cupa',v:'19',p:'<path d="M12 8h24c0 12-5 18-12 18S12 20 12 8zM24 26v10M16 40h16"/>'},sabia:{n:'Sabia',v:'06',p:'<path d="M24 4v30M17 34h14M24 34v8M24 4l-2 4v26M24 4l2 4v26"/>'},clep:{n:'Clepsidra',v:'09',p:'<path d="M14 6h20M14 42h20M16 6c0 10 16 12 16 18s-16 8-16 18M32 6c0 10-16 12-16 18s16 8 16 18"/>'},pent:{n:'Pentaclul',v:'14',p:'<circle cx="24" cy="24" r="17"/><path d="M24 9l8.8 27-23-16.7h28.4l-23 16.7z"/>'},bag:{n:'Bagheta',v:'24',p:'<path d="M14 42L34 8M30 10l4-2 0 4M18 34l-3 1M22 27l-3 1M26 20l3 1"/>'}};
+const RIGHT=['cupa','sabia','clep','pent','bag'];
+let selO=null;
+function setupOrder(){S.order=S.order||['pent','cupa','bag','sabia','clep'];drawOrder()}
+function drawOrder(){const a=$('alt');if(!a)return;a.innerHTML=S.order.map((k,i)=>`<button type="button" class="ob${selO===i?' sel':''}" data-i="${i}" aria-label="${OBJ[k].n}, numărul ${OBJ[k].v}"><svg viewBox="0 0 48 48">${OBJ[k].p}</svg><span class="nm">${OBJ[k].n}</span><span class="nr">${OBJ[k].v}</span></button>`).join('');
+ a.classList.toggle('ok',S.order.join()===RIGHT.join());
+ a.querySelectorAll('.ob').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(selO===null){selO=i;tick()}else{if(selO!==i){[S.order[selO],S.order[i]]=[S.order[i],S.order[selO]];swish()}selO=null;save();if(S.order.join()===RIGHT.join())setTimeout(()=>bell(0,659),200)}drawOrder()})}
+
+/* grille */
+const GRID='ZSATEOANBELRCMIU';
+const H0=[[0,1],[1,0],[2,2],[3,3]];
+const rotP=([r,c],k)=>{for(let i=0;i<k;i++)[r,c]=[c,3-r];return [r,c]};
+function setupGrille(){$('gl').innerHTML=[...GRID].map(l=>`<span>${l}</span>`).join('');drawVeil()}
+function markVis(){const v=S.veil,vis=H0.map(h=>rotP(h,((v.r%4)+4)%4)).map(([r,c])=>r*4+c);[...$('gl').children].forEach((s,i)=>s.classList.toggle('vis',v.on&&vis.includes(i)))}
+function drawVeil(){const v=S.veil,box=$('gbox');box.querySelector('.veil')?.remove();$('lone').innerHTML='';
+ let o='';for(let r=0;r<4;r++)for(let c=0;c<4;c++)o+=`<i class="${H0.some(h=>h[0]===r&&h[1]===c)?'h':''}"></i>`;
+ (v.on?box:$('lone')).insertAdjacentHTML('beforeend',`<div class="veil" id="veil" style="transform:rotate(${v.r*90}deg)">${o}<b>☾</b></div>`);
+ box.classList.toggle('covered',v.on);markVis();
+ $('vPut').textContent=v.on?'Ridică vălul':'Așază vălul peste grilă';
+ $('vPut').onclick=()=>{v.on=!v.on;swish();save();drawVeil()};
+ $('vRot').onclick=()=>{v.r++;tick();save();$('veil').style.transform=`rotate(${v.r*90}deg)`;setTimeout(markVis,RM?0:450)};
+}
+
+/* lock */
+function setupLock(solved){const L=S.lock;const upd=()=>L.forEach((d,i)=>$('w'+i).textContent=d);upd();
+ if(solved){$('lock').style.display='none';return}
+ $('lock').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const i=+b.dataset.w;L[i]=(L[i]+ +b.dataset.d+10)%10;tick();save();upd()});
+ $('lockGo').onclick=()=>{if(L.join('')==='472')solve(byId('her'));else wrong($('msg'),$('lock'),'Lacătul nu se deschide.')}}
+
+/* =================== CLOCK =================== */
+function goClock(){S.cur='__clock';S.opened.__clock=S.opened.__clock||Date.now();show('clock');renderClock()}
+$('ckBack').onclick=()=>goRoom();
+function renderClock(){
+ const h=have();
+ $('arc').innerHTML=Object.entries(SYM).filter(([k])=>h.has(k)).map(([k,s])=>`<div class="tok got"><div class="im"><img src="img/${s.img}.jpg" alt="${s.name}, arcana ${s.num}"><span class="n">${s.steps}</span></div><div>${s.name}</div></div>`).join('');
+ const R=['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];
+ let o=`<circle r="250" fill="#110d20" stroke="#d6b26e" stroke-width="2.5"/><circle r="238" fill="none" stroke="#d6b26e" stroke-width=".7" opacity=".6"/><circle r="120" fill="none" stroke="#d6b26e" stroke-width=".7" opacity=".35" stroke-dasharray="2 5"/>`;
+ for(let i=0;i<60;i++){const a=i*6*Math.PI/180,l=i%5?6:14;o+=`<line x1="${Math.sin(a)*232}" y1="${-Math.cos(a)*232}" x2="${Math.sin(a)*(232-l)}" y2="${-Math.cos(a)*(232-l)}" stroke="#d6b26e" stroke-width="${i%5?.7:1.8}"/>`}
+ R.forEach((r,i)=>{const a=i*30*Math.PI/180;o+=`<text x="${Math.sin(a)*198}" y="${-Math.cos(a)*198+7}" text-anchor="middle" font-family="Cinzel" font-size="21" fill="#d6b26e">${r}</text>`});
+ for(let hr=1;hr<=12;hr++){const a=hr*30*Math.PI/180;o+=`<g class="lt" tabindex="0" role="button" data-l="${DIAL[hr]}" aria-label="Litera ${DIAL[hr]}, la ora ${R[hr%12]}" transform="translate(${Math.sin(a)*150} ${-Math.cos(a)*150})"><circle r="26"/><text y="9" text-anchor="middle">${DIAL[hr]}</text></g>`}
+ o+=`<g id="hands"><line x1="0" y1="14" x2="0" y2="-80" stroke="#d6b26e" stroke-width="6" stroke-linecap="round" transform="rotate(359.5)"/><line x1="0" y1="16" x2="0" y2="-112" stroke="#d6b26e" stroke-width="3.5" stroke-linecap="round" transform="rotate(354)"/><line x1="0" y1="22" x2="0" y2="-128" stroke="#c4472f" stroke-width="1.5" transform="rotate(354)"/><circle r="8" fill="#d6b26e"/></g>`;
+ $('bigDial').innerHTML=o;drawSlots();$('ckMsg').textContent='';$('ckHints')._h='';
+ $('bigDial').querySelectorAll('.lt').forEach(g=>{const f=()=>{if(S.picks.length<3){S.picks.push(g.dataset.l);tick();save();drawSlots()}};g.onclick=f;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}});
+ hintTick(true);
+}
+function drawSlots(){[...$('slots').children].forEach((s,i)=>s.textContent=S.picks[i]||'')}
+$('ckClr').onclick=()=>{S.picks=[];save();drawSlots();$('ckMsg').textContent=''};
+$('ckGo').onclick=()=>{const w=S.picks.join(''),m=$('ckMsg');
+ if(w==='NOI'){m.textContent='';finish();return}
+ if(w.length<3){m.textContent='Ceasul are nevoie de trei litere.';return}
+ const srt=[...w].sort().join('');
+ if(srt==='INO')wrong(m,$('slots'),'Literele sunt cele bune, dar ordinea nu. Uitați-vă la numerele romane de pe cărți.');
+ else if(srt==='RTU')wrong(m,$('slots'),'Ați numărat în sensul acelor de ceasornic. Timpul curge înapoi.');
+ else wrong(m,$('slots'),'Acele nu se clintesc.');
+ S.picks=[];save();setTimeout(drawSlots,500)};
+
+/* =================== FINALE =================== */
+function finish(){S.end=S.end||Date.now();S.paused=null;S.cur=null;S.fs=0;save();
+ const step=()=>{$('hands').querySelectorAll('line').forEach(l=>l.setAttribute('transform','rotate(360)'));tick()};
+ if(RM||S.scr!=='clock'){goFinale()}else{setTimeout(step,700);setTimeout(()=>{for(let i=0;i<3;i++)bell(i*1.1,262)},1400);setTimeout(()=>goFinale(),2600)}}
+function goFinale(quick){show('finale');renderFinale(quick)}
+function renderFinale(quick){
+ const T=quick||RM?[0,0,0,0,0]:[900,2400,4600,7000,8600];
+ const items=[...document.querySelectorAll('#fin1 .l')];items.forEach(e=>e.classList.remove('in'));$('noi').classList.remove('in');
+ $('fin1').style.display=S.fs>=1?'none':'';$('fin2').classList.toggle('on',S.fs>=1);
+ if(S.fs>=1){renderF2(true);return}
+ const w=$('worldCard');w.classList.remove('up');
+ setTimeout(()=>{w.classList.add('up');swish()},T[0]);
+ setTimeout(()=>items[0].classList.add('in'),T[1]);
+ setTimeout(()=>items[1].classList.add('in'),T[2]);
+ setTimeout(()=>{$('noi').classList.add('in');if(!quick){bell(0,392);bell(.05,523)}},T[3]);
+ setTimeout(()=>items[2].classList.add('in'),T[4]);
+}
+function toF2(){S.fs=1;save();$('fin1').style.display='none';$('fin2').classList.add('on');scrollTo(0,0);renderF2()}
+$('toF2').onclick=toF2;
+function renderF2(quick){
+ $('readerFace').innerHTML=readerFace();
+ $('rName').textContent=cfg.name||'';$('ded').textContent=cfg.ded||'';
+ const t=Math.max(0,Math.round(((S.end||Date.now())-S.start)/1000)-(0));const mm=Math.floor(t/60),ss=t%60;
+ const nh=Object.values(S.hints).reduce((a,b)=>a+Math.min(b,4),0)+Object.values(S.wh).reduce((a,b)=>a+b.length,0);
+ const ro=(n,one,few,many)=>n===1?one:(n===0||(n%100>0&&n%100<20))?n+' '+few:n+' de '+many;
+ $('stats').textContent=`V-a luat ${mm?ro(mm,'un minut','minute','minute')+' și ':''}${ro(ss,'o secundă','secunde','secunde')}${nh?`, cu ${ro(nh,'un semn','semne','semne')} de la cărți`:', fără niciun semn de la cărți'}.`;
+ $('others').style.display=S.solved.length<6?'':'none';
+ const rc=$('readerCard'),items=[...document.querySelectorAll('#fin2 .l')],nm=$('rName');
+ rc.classList.remove('up');items.forEach(e=>e.classList.remove('in'));nm.classList.remove('in');
+ const T=quick||RM?[0,0,0,0,0]:[700,2200,4400,6000,8000];
+ setTimeout(()=>{rc.classList.add('up');swish()},T[0]);
+ setTimeout(()=>items[0].classList.add('in'),T[1]);
+ setTimeout(()=>items[1].classList.add('in'),T[2]);
+ setTimeout(()=>{nm.classList.add('in');if(!quick)bell(0,330)},T[3]);
+ setTimeout(()=>items.slice(2).forEach(e=>e.classList.add('in')),T[4]);
+}
+$('others').onclick=()=>{S.extra=true;save();goRoom()};
+$('again').onclick=()=>resetGame();
+function resetGame(){const snd=S.sound;S=fresh();S.sound=snd;save();show('intro');buildIntro()}
+
+/* =================== WHISPER =================== */
+function whisper(title,text){$('wspT').textContent=title;$('wspTxt').textContent=text;const w=$('wsp');w.classList.remove('on');void w.offsetWidth;w.classList.add('on');bell(0,587);setTimeout(()=>bell(0,784),350)}
+$('wspX').onclick=()=>$('wsp').classList.remove('on');
+
+/* =================== COMMANDS (from the reader) =================== */
+on('cmd',c=>{if(MODE!=='game'||!c||typeof c!=='object')return;const card=typeof c.card==='string'?c.card:null;
+ switch(c.type){
+  case 'hint':{if(!card)break;const src=card==='__clock'?CLOCK:byId(card);if(!src)break;const i=Math.max(0,Math.min(4,c.idx|0));S.hints[card]=Math.max(S.hints[card]||0,i+1);save();whisper('Un semn de la cititor',i>=4?src.sol:src.hints[i]);if(S.cur===card)hintTick(true);break}
+  case 'whisper':{const t=String(c.text||'').slice(0,400);if(!t)break;if(card){(S.wh[card]=S.wh[card]||[]).push(t);save();if(S.cur===card)hintTick(true)}whisper('O șoaptă de la cititor',t);break}
+  case 'open':if(card&&byId(card)){S.opened[card]=S.opened[card]||Date.now();openPuzzle(card)}break;
+  case 'solve':if(card&&byId(card))solve(byId(card),S.cur!==card);if(S.scr==='room')renderRoom();break;
+  case 'unsolve':if(card){S.solved=S.solved.filter(x=>x!==card);save();if(S.cur===card)openPuzzle(card);else if(S.scr==='room')renderRoom()}break;
+  case 'go':{const g=c.to;if(g==='intro'){show('intro');buildIntro()}else if(g==='story')goStory(Math.max(-1,Math.min(BEATS.length-1,c.n|0)));else if(g==='room')goRoom();else if(g==='clock'){if(S.solved.length>=3)goClock()}else if(g==='finale'){if(S.end)goFinale(true)}else if(g==='finish'){finish()}else if(g==='f2'&&S.end){show('finale');toF2()}break}
+  case 'story':if(S.scr==='story')storyStep(c.d>0?1:-1);else goStory(0);break;
+  case 'pause':if(S.start&&!S.paused&&!S.end){S.paused=Date.now();save()}break;
+  case 'resume':if(S.paused){S.start+=Date.now()-S.paused;S.paused=null;save()}break;
+  case 'time':S.bonus=(S.bonus||0)+Math.max(-600,Math.min(600,c.sec|0));save();break;
+  case 'cfg':if(typeof c.name==='string')cfg.name=c.name.slice(0,40);if(typeof c.ded==='string')cfg.ded=c.ded.slice(0,600);saveCfg();break;
+  case 'reset':resetGame();break;
+ }
+ pub();
+});
+
+/* =================== GM: GATE & PANEL =================== */
+function openGate(){MODE='gm';if(room)room.presence({role:'gm',st:null}).catch(()=>{});
+ let ok=false;try{ok=sessionStorage.getItem(KEY+'-gm')==='1'}catch(e){}
+ if(ok){openGM();return}
+ show('gate');$('pw').value='';$('pwMsg').textContent='';setTimeout(()=>$('pw').focus(),50)}
+$('openGM').onclick=openGate;
+$('gateF').addEventListener('submit',e=>{e.preventDefault();if(norm($('pw').value)===norm(cfg.pw||DEF_PW)){try{sessionStorage.setItem(KEY+'-gm','1')}catch(e){}openGM()}else{$('pwMsg').textContent='Nu e parola.';thud()}});
+$('gateBack').onclick=()=>{MODE='game';resume()};
+$('gmExit').onclick=()=>{try{sessionStorage.removeItem(KEY+'-gm')}catch(e){}MODE='game';try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');if(d.scr)S=Object.assign(fresh(),d)}catch(e){}resume()};
+
+let G=null,gT=0,tab='now',gSent={};
+let kL='',kP='';
+on('st',st=>{if(!st||typeof st!=='object')return;G=st;gT=Date.now();if(MODE!=='gm')return;gmConn();
+ const a=JSON.stringify([st.scr,st.cur,st.ps,st.fs,st.solved,st.paused,st.end,st.started]);if(a!==kL){kL=a;gmLive()}else gmTick();
+ const b=JSON.stringify([st.solved,st.hints]);if(b!==kP){kP=b;if(tab!=='set'&&tab!=='now'&&!$('pane').contains(document.activeElement))gmPane()}});
+function cmd(o){send('cmd',o)}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>e.classList.remove('on'),1600)}
+function gmConn(){const ok=G&&Date.now()-gT<8000;const c=$('conn');c.classList.toggle('ok',!!ok);
+ c.querySelector('span').textContent=ok?'Ecranul jocului e conectat':pState==='wait'?'Mă conectez…':pState==='fail'?'Nu m-am putut conecta. Verifică codul și internetul.':'Ecranul jocului nu răspunde.';
+ const pc=$('pcBox');if(pc)pc.hidden=!!ok||!!room}
+function gmTick(){gmConn();if(G&&G.started){const l=G.paused?G.left:G.left-Math.floor((Date.now()-gT)/1000);const t=$('gTime');if(t)t.textContent=G.end?'terminat':fmt(l)+(G.paused?' · pauză':'')}}
+function openGM(){MODE='gm';show('gm');try{peer&&!conns.length&&peer.destroy()}catch(e){}$('pcBox').onsubmit=e=>{e.preventDefault();const v=$('pcIn').value.replace(/\D/g,'');if(v.length===4){try{localStorage.setItem(KEY+'-gmcode',v)}catch(x){}joinPeer(v)}};
+ try{const v=localStorage.getItem(KEY+'-gmcode');if(v&&!room){$('pcIn').value=v;setTimeout(()=>{if(!G)joinPeer(v)},1200)}}catch(e){}
+ const T=[['now','Acum'],['story','Povestea'],...CARDS.map(c=>[c.id,c.num]),['__clock','Ceasul'],['fin','Finalul'],['set','Setări']];
+ $('tabs').innerHTML=T.map(([k,l])=>`<button role="tab" data-t="${k}">${l}</button>`).join('');
+ $('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;gmPane();b.scrollIntoView({inline:'nearest',block:'nearest'})}};
+ try{send('ping',{})}catch(e){}
+ gmConn();gmLive();gmPane();
+}
+on('ping',()=>pub());
+function curName(){if(!G)return'—';const m={intro:'Ecranul de început',story:'Povestea',room:'Masa cu cele șase cărți',puzzle:'O carte deschisă',clock:'Ceasul',finale:'Finalul'};return m[G.scr]||G.scr}
+function gmLive(){
+ const L=$('live');let img='m02',where=curName(),read='',lab='Citește cu voce tare',ctrl='';
+ const s=G;
+ if(!s){L.innerHTML=`<img src="img/m02.jpg" alt=""><div><div class="where">Aștept ecranul jocului</div><p class="read">Deschide jocul pe televizor sau pe laptop.${room?' Pe telefon, deschide același link din contul tău Claude: legătura se face singură.':' Pe prima lui pagină, jos, apare un cod din patru cifre. Scrie-l mai sus și apasă „Conectează”. Dacă jocul e pe același calculator, într-o altă fereastră, legătura se face singură.'}</p></div>`;return}
+ if(s.scr==='intro'){img='m00';read='Când s-a așezat toată lumea, stinge lumina mare și aprinde o lumânare. Apoi pornește povestea de aici sau lasă-i pe ei să apese.';lab='Pregătire';ctrl=`<button class="btn sm solid" data-c='{"type":"go","to":"story","n":0}'>Începe povestea</button>`}
+ else if(s.scr==='story'){const b=BEATS[s.ps];if(b){img=b.img;where=`Povestea · ${b.num} ${b.ro} (${s.ps+1} din ${BEATS.length})`;read=b.text}else{read='Pe ecran sunt patru cărți cu fața în jos. Spune-le: „Povestea casei e în cărțile astea. Ascultați.”';img='m00'}
+  ctrl=`<button class="btn sm" data-c='{"type":"story","d":-1}'>← carte</button><button class="btn sm solid" data-c='{"type":"story","d":1}'>${s.ps>=BEATS.length-1?'La masă →':'Întoarce următoarea →'}</button>`}
+ else if(s.scr==='room'){img='m21';const n=(s.solved||[]).length;read=n>=3?'Au toate cele trei lumini. Îndeamnă-i spre ceas.':`Jucătorii aleg o carte. Au dezlegat ${n} din 3.`;lab='Ce se întâmplă';if(n>=3)ctrl=`<button class="btn sm solid" data-c='{"type":"go","to":"clock"}'>Du-i la ceas</button>`}
+ else if(s.scr==='puzzle'&&byId(s.cur)){const c=byId(s.cur),done=(s.solved||[]).includes(c.id);img=c.img;where=`${c.num} · ${c.ro} — ${c.title}`;
+  read=done?c.frag:c.lead;lab=done?'Dezlegată. Citește-le fragmentul de poveste':'Vocea cărții, de citit când o întorc';
+  ctrl=done?'':`<span class="note">Răspuns: </span><b class="cz" style="color:var(--gold);letter-spacing:.15em">${c.ans[0]}</b><button class="btn sm" data-t="${c.id}">Semne și soluție</button>`}
+ else if(s.scr==='clock'){img='m17';read='Trei lumini, trei numere, un cadran cu litere. Lasă-i să caute singuri. Dacă se blochează, semnele sunt în fila Ceasul.';ctrl=`<b class="cz" style="color:var(--gold);letter-spacing:.15em">NOI</b><button class="btn sm" data-t="__clock">Semne</button>`}
+ else if(s.scr==='finale'){img=s.fs>=1?'m21':'m21';read=s.fs>=1?'Pe ecran apare cartea a XXII-a, cu numele tău. Nu spune nimic. Lasă momentul să respire.':'Ceasul a pornit: Lumea, apoi cuvântul NOI. Când se liniștesc, arată-le ultima carte.';if(!(s.fs>=1))ctrl=`<button class="btn sm solid" data-c='{"type":"go","to":"f2"}'>Arată cartea a XXII-a</button>`}
+ const time=s.started?`<span>Timp: <b id="gTime">${s.end?'terminat':fmt(s.left)}</b></span>`:'';
+ L.innerHTML=`<img src="img/${img}.jpg" alt=""><div><div class="where">${esc(where)}</div><div class="lab">${lab}</div><p class="read">${read}</p><div class="row">${ctrl}</div>
+ <div class="stat">${time}<span>Dezlegate: <b>${(s.solved||[]).length}</b></span>${s.started&&!s.end?`<span><button class="btn sm" data-c='{"type":"${s.paused?'resume':'pause'}"}'>${s.paused?'Continuă timpul':'Pune pauză'}</button> <button class="btn sm" data-c='{"type":"time","sec":120}'>+2 minute</button></span>`:''}</div></div>`;
+ gmTick();
+}
+document.addEventListener('click',e=>{if(MODE!=='gm')return;const b=e.target.closest('[data-c],[data-t]');if(!b||b.closest('#tabs'))return;
+ if(b.dataset.t){tab=b.dataset.t;gmPane();$('pane').scrollIntoView({behavior:'smooth'});return}
+ let o;try{o=JSON.parse(b.dataset.c)}catch(x){return}
+ if(o.type==='reset'&&!b.dataset.arm){b.dataset.arm='1';b.textContent='Sigur? Apasă din nou';setTimeout(()=>{delete b.dataset.arm;b.textContent='Resetează jocul'},3500);return}
+ if(o.type==='hint'){gSent[o.card+':'+o.idx]=1}
+ cmd(o);toast(o.type==='hint'?'Semnul a ajuns pe ecran':'Trimis');setTimeout(gmPane,300);
+});
+function gmPane(){const P=$('pane');[...$('tabs').children].forEach(b=>{b.classList.toggle('on',b.dataset.t===tab);b.classList.toggle('ok',!!(G&&(G.solved||[]).includes(b.dataset.t)))});
+ const s=G||{solved:[],hints:{}};
+ if(tab==='now'){P.innerHTML=`<h3>Cum conduci seara</h3><ol class="steps">
+  <li>Deschide jocul pe televizor sau laptop. Pe telefon deschide aceeași adresă, intră la Masa cititorului și scrie codul din patru cifre de pe prima pagină a jocului.</li>
+  <li>Sus, în chenarul auriu, apare mereu ce e pe ecranul lor și textul de citit cu voce tare. Tu ești vocea Ilincăi.</li>
+  <li>Povestea are patru cărți. Le poți întoarce de aici, pe rând, în timp ce citești textul.</li>
+  <li>La fiecare carte ai răspunsul, explicația și patru semne gata scrise. Le trimiți pe ecran cu un buton, oricând. Sau scrii tu o șoaptă.</li>
+  <li>La final, ecranul arată o carte în plus: a XXII-a, „The Reader”, cu numele tău. Nu le spune nimic înainte.</li></ol>
+  <h4>Comenzi rapide</h4><div class="row"><button class="btn sm" data-c='{"type":"go","to":"intro"}'>Ecranul de început</button><button class="btn sm" data-c='{"type":"go","to":"story","n":0}'>Povestea</button><button class="btn sm" data-c='{"type":"go","to":"room"}'>Masa</button><button class="btn sm" data-c='{"type":"go","to":"clock"}'>Ceasul</button><button class="btn sm" data-c='{"type":"go","to":"finale"}'>Finalul</button></div>
+  <h4>O șoaptă oarecare, pe ecran</h4><textarea class="wh" id="whAny" placeholder="de exemplu: Nu vă grăbiți. Ilinca nu se grăbea niciodată."></textarea><div class="row"><button class="btn sm solid" id="whAnyGo">Trimite șoapta</button></div>
+  <h4>Dacă ceva o ia razna</h4><div class="row"><button class="btn sm warn" data-c='{"type":"reset"}'>Resetează jocul</button></div>`;
+  $('whAnyGo').onclick=()=>{const t=$('whAny').value.trim();if(!t)return;cmd({type:'whisper',text:t});$('whAny').value='';toast('Șoapta a ajuns pe ecran')};return}
+ if(tab==='story'){P.innerHTML=`<h3>Povestea, de citit cu voce tare</h3><p class="sub">Fiecare paragraf merge cu o carte. Apasă „Arată pe ecran” când ajungi la ea.</p>`+BEATS.map((b,i)=>`<div class="pgrid" style="margin-top:18px"><img src="img/${b.img}.jpg" alt=""><div><h4 style="margin-top:0">${b.num} · ${b.ro} — ${b.pos}</h4><p class="readBox">${b.text}</p><div class="row"><button class="btn sm" data-c='{"type":"go","to":"story","n":${i}}'>Arată pe ecran</button></div></div></div>`).join('')+
+  `<h4>După poveste</h4><p class="readBox">„Pe masă sunt șase cărți. Ilinca a împărțit ultima secundă în trei lumini: Steaua, Luna și Soarele. Fiecare carte dezlegată vă dă două dintre ele, așa că vă ajung oricare trei cărți. Alegeți-le pe cele care vă atrag.”</p><div class="row"><button class="btn sm solid" data-c='{"type":"go","to":"room"}'>Du-i la masă</button></div>`;return}
+ if(tab==='fin'){P.innerHTML=`<h3>Finalul</h3><div class="pgrid"><img src="img/m21.jpg" alt=""><div><h4 style="margin-top:0">XXI · Lumea</h4><p class="readBox">Ultima secundă nu s-a pierdut niciodată. Era în minutele pe care tocmai le-ați petrecut împreună, la aceeași masă: citind, contrazicându-vă, râzând. Exact ce își dorise Ilinca. — NOI.</p></div></div>
+  <div class="pgrid" style="margin-top:18px"><div style="max-width:150px">${readerFace()}</div><div><h4 style="margin-top:0">XXII · Cititorul</h4><p class="readBox">Ilinca a mai lăsat o carte, pe care n-a pus-o niciodată pe masă: a douăzeci și doua. Cartea celui care le citește celorlalți. În seara asta, cartea are un nume: <b>${esc(cfg.name)}</b>.</p><p class="sub">Numele, dedicația și fotografia se schimbă din Setări.</p></div></div>
+  <div class="row" style="margin-top:14px"><button class="btn sm" data-c='{"type":"go","to":"finish"}'>Sari direct la final</button><button class="btn sm solid" data-c='{"type":"go","to":"f2"}'>Arată cartea a XXII-a</button></div>`;return}
+ if(tab==='set'){P.innerHTML=`<h3>Setări</h3>
+  <label class="fld">Numele de pe cartea a XXII-a<input type="text" id="sName" value="${esc(cfg.name)}"></label>
+  <label class="fld">Dedicația de la final<textarea class="wh" id="sDed">${esc(cfg.ded)}</textarea></label>
+  <div class="row"><button class="btn sm solid" id="sSave">Salvează și trimite pe ecran</button></div>
+  <label class="fld">Fotografia de pe cartea a XXII-a <input type="file" id="sPic" accept="image/*" style="display:block;margin-top:.4em;color:var(--mute)"></label>
+  <p class="sub" id="picNote">Fotografia rămâne în browserul în care o alegi. Alege-o pe dispozitivul pe care rulează jocul (laptopul sau televizorul), nu pe telefon.${cfg.photo?' Ai deja o fotografie aleasă aici.':''}</p>
+  ${cfg.photo?'<div class="row"><button class="btn sm" id="sPicX">Scoate fotografia</button></div>':''}
+  <label class="fld">Parola mesei<input type="password" id="sPw" placeholder="parola nouă" autocomplete="new-password"></label>
+  <div class="row"><button class="btn sm" id="sPwGo">Schimbă parola</button></div><p class="sub">Parola se păstrează doar în acest browser. Pe alt dispozitiv rămâne cea inițială.</p>`;
+  $('sSave').onclick=()=>{cfg.name=$('sName').value.trim();cfg.ded=$('sDed').value;saveCfg();cmd({type:'cfg',name:cfg.name,ded:cfg.ded});toast('Salvat')};
+  $('sPic').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);cfg.photo=c.toDataURL('image/jpeg',.8);$('picNote').textContent=saveCfg()?'Fotografia e salvată în acest browser.':'Fotografia e prea mare ca să rămână după reîncărcare, dar apare în seara asta dacă nu închideți pagina.';URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(f)};
+  const x=$('sPicX');if(x)x.onclick=()=>{cfg.photo=null;saveCfg();gmPane()};
+  $('sPwGo').onclick=()=>{const v=$('sPw').value.trim();if(v.length<3){toast('Măcar trei litere');return}cfg.pw=v;saveCfg();$('sPw').value='';toast('Parola s-a schimbat')};return}
+ const isClock=tab==='__clock',c=isClock?null:byId(tab),src=isClock?CLOCK:c;
+ const shown=s.hints?.[tab]||0,done=!isClock&&(s.solved||[]).includes(tab);
+ const head=isClock?`<div class="pgrid"><div style="max-width:150px">${dialSVG()}</div><div><div class="kind">Meta-enigma</div><h3>Ceasul</h3><p class="sub">Apare după trei cărți dezlegate. E aceeași indiferent de cărțile alese.</p><h4>Răspunsul</h4><div class="ansBig">NOI</div></div></div>`:
+  `<div class="pgrid"><img src="img/${c.img}.jpg" alt=""><div><div class="kind">${c.kind} · ${c.num} ${c.ro}</div><h3>${c.title}</h3><p class="sub">Dă luminile: ${c.sym.map(k=>SYM[k].name+' ('+SYM[k].steps+')').join(' și ')}. ${done?'<b style="color:var(--green)">Dezlegată.</b>':''}</p><h4>Răspunsul</h4><div class="ansBig">${c.ans[0]}</div></div></div>
+  <h4>Vocea cărții — de citit când o întorc</h4><p class="readBox">${c.lead}</p>`;
+ P.innerHTML=head+`<h4>Cum se rezolvă</h4><ol class="steps">${src.how.map(h=>`<li>${h}</li>`).join('')}</ol>
+  <h4>Semne gata scrise</h4><ul class="hl">${src.hints.map((h,i)=>`<li class="${i<shown?'sent':''}"><span><span class="n">${i+1}</span>${h}</span><button class="btn sm${i<shown?'':' solid'}" data-c='{"type":"hint","card":"${tab}","idx":${i}}'>${i<shown?'Din nou':'Trimite'}</button></li>`).join('')}
+  <li class="${shown>4?'sent':''}"><span><span class="n">✦</span>Soluția întreagă</span><button class="btn sm" data-c='{"type":"hint","card":"${tab}","idx":4}'>Arată-le</button></li></ul>
+  <h4>Șoapta ta</h4><textarea class="wh" id="whCard" placeholder="Scrie un semn cu vorbele tale. Apare pe ecran și rămâne în lista de semne a cărții."></textarea><div class="row"><button class="btn sm solid" id="whCardGo">Trimite șoapta</button></div>
+  ${isClock?'':`<h4>Ce dezvăluie cartea după ce e dezlegată</h4><p class="readBox">${c.frag}</p>`}
+  <h4>Comenzi</h4><div class="row">${isClock?`<button class="btn sm" data-c='{"type":"go","to":"clock"}'>Deschide ceasul pe ecran</button><button class="btn sm" data-c='{"type":"go","to":"finish"}'>Pornește ceasul în locul lor</button>`:`<button class="btn sm" data-c='{"type":"open","card":"${c.id}"}'>Deschide cartea pe ecran</button>${done?`<button class="btn sm" data-c='{"type":"unsolve","card":"${c.id}"}'>Anulează dezlegarea</button>`:`<button class="btn sm" data-c='{"type":"solve","card":"${c.id}"}'>Marchează dezlegată</button>`}`}</div>`;
+ $('whCardGo').onclick=()=>{const t=$('whCard').value.trim();if(!t)return;cmd({type:'whisper',card:tab,text:t});$('whCard').value='';toast('Șoapta a ajuns pe ecran')};
+}
+
+$('snd').onclick=()=>{S.sound=!S.sound;save();sndUI();if(S.sound)tick()};
+
+/* =================== BOOT =================== */
+function start(d){
+ try{S=Object.assign(fresh(),d&&d.scr?d:JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=fresh()}
+ sndUI();sizeSky();RM?drawSky(0):requestAnimationFrame(drawSky);
+ window.claude?.hot?.snapshot?.(()=>S);
+ const h=location.hash.slice(1);
+ if(h==='cititor'){openGate();return}
+ if(h){route(h);return}
+ resume();
+}
+function resume(){
+ const sc=S.scr;
+ if(sc==='story')goStory(S.ps);
+ else if(sc==='room')goRoom();
+ else if(sc==='puzzle'&&S.cur&&byId(S.cur))openPuzzle(S.cur);
+ else if(sc==='clock'&&S.solved.length>=3)goClock();
+ else if(sc==='finale'&&S.end)goFinale(true);
+ else{show('intro');buildIntro()}
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
+}
+</script>
+</body>
+</html>

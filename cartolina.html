@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ultima citire · cartolina</title>
+<meta name="claude:search" content="Cartolina A5 față-verso a jocului Ultima citire, gata de tipărit: povestea Ilincăi, codul QR către joc, regulile, cum se joacă și cele șase cărți de tarot explicate. Fundal întunecat cu auriu, cărți Rider-Waite.">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+@page{size:148mm 210mm;margin:0}
+:root{--bg:#0d0a18;--ink:#efe6d2;--mute:#a79d8b;--gold:#d6b26e;--gold2:#8c6d36}
+*{box-sizing:border-box;min-width:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html{background:#2a2535}
+body{margin:0;font-family:"Cormorant Garamond",Georgia,serif;color:var(--ink)}
+.cz{font-family:Cinzel,"Times New Roman",serif;font-weight:500}
+.page{position:relative;width:148mm;height:210mm;overflow:hidden;background:var(--bg);margin:10mm auto;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.page::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 80% 45% at 50% 0%,rgba(214,178,110,.16),transparent 70%),radial-gradient(ellipse 70% 40% at 50% 105%,rgba(90,60,150,.3),transparent 70%)}
+.stars{position:absolute;inset:0;width:100%;height:100%}
+.frame{position:absolute;inset:6mm;border:.35mm solid var(--gold2);pointer-events:none}
+.frame::after{content:"";position:absolute;inset:1.2mm;border:.15mm solid rgba(214,178,110,.35)}
+.corner{position:absolute;width:5mm;height:5mm;fill:var(--gold)}
+.in{position:absolute;inset:11mm 12mm;display:flex;flex-direction:column}
+@media print{html{background:none}.page{margin:0;box-shadow:none;page-break-after:always;break-after:page}.tools{display:none!important}}
+.tools{max-width:148mm;margin:8mm auto 0;font:15px/1.4 system-ui,sans-serif;color:#ddd;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tools input{flex:1 1 220px;padding:8px;font:inherit;border:1px solid #777;background:#1b1726;color:#fff}
+.tools button{padding:8px 14px;font:inherit;background:#d6b26e;border:0;color:#111;cursor:pointer}
+.tools p{flex-basis:100%;margin:0;color:#aaa;font-size:13px}
+
+/* ---------- FRONT ---------- */
+.f .top{text-align:center;font-size:8pt;letter-spacing:.32em;color:var(--mute);text-transform:uppercase;font-family:Cinzel,serif}
+.hero{position:relative;height:62mm;margin-top:4mm}
+.fan{position:absolute;left:50%;bottom:0;width:17mm;height:29mm;transform-origin:50% 125%;filter:drop-shadow(0 2mm 3mm rgba(0,0,0,.6))}
+.fan svg{width:100%;height:100%;display:block}
+.dial{position:absolute;left:50%;top:0;width:44mm;height:44mm;transform:translateX(-50%);filter:drop-shadow(0 0 6mm rgba(214,178,110,.28))}
+h1{font-family:Cinzel,serif;font-weight:500;color:var(--gold);text-align:center;font-size:31pt;line-height:1;margin:5mm 0 0;letter-spacing:.02em}
+.time{text-align:center;font-family:Cinzel,serif;color:var(--mute);letter-spacing:.3em;font-size:8.5pt;margin-top:2mm}
+.story{font-size:11.2pt;line-height:1.42;text-align:center;margin:5mm 2mm 0;text-wrap:pretty}
+.story p{margin:0 0 2.2mm}
+.story .last{font-style:italic;color:var(--gold)}
+.qrrow{margin-top:auto;display:grid;grid-template-columns:27mm minmax(0,1fr);gap:5mm;align-items:center;border-top:.2mm solid rgba(214,178,110,.35);padding-top:4.5mm}
+.qr{width:27mm;height:27mm;background:#f4ecd8;padding:1.6mm;border-radius:1mm;box-shadow:0 0 0 .3mm var(--gold)}
+.qr svg{width:100%;height:100%;display:block}
+.qrtxt .cz{color:var(--gold);font-size:11pt;letter-spacing:.04em}
+.qrtxt p{margin:1mm 0 0;font-size:9.5pt;line-height:1.3}
+.qrtxt .url{font-family:Cinzel,serif;font-size:6.6pt;letter-spacing:.04em;color:var(--mute);word-break:break-all;margin-top:1.4mm}
+.facts{display:flex;justify-content:center;gap:3mm;margin-top:3.2mm;font-size:8.6pt;color:var(--mute);letter-spacing:.06em}
+.facts b{font-family:Cinzel,serif;font-weight:500;color:var(--ink)}
+
+/* ---------- BACK ---------- */
+.b h2{font-family:Cinzel,serif;font-weight:500;color:var(--gold);font-size:12pt;letter-spacing:.08em;margin:0 0 2mm;display:flex;align-items:center;gap:2.5mm}
+.b h2::after{content:"";flex:1;height:.2mm;background:linear-gradient(90deg,rgba(214,178,110,.5),transparent)}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:2.2mm 4mm;margin:0;padding:0;list-style:none}
+.steps li{display:grid;grid-template-columns:7mm minmax(0,1fr);gap:2.2mm;font-size:9.4pt;line-height:1.28}
+.steps i{font-style:normal;font-family:Cinzel,serif;color:var(--gold);border:.2mm solid var(--gold2);height:7mm;display:grid;place-items:center;font-size:6.8pt}
+.steps b{color:var(--gold);font-weight:600}
+.deck{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3.6mm 3.2mm;margin-top:1.4mm}
+.c{display:grid;grid-template-columns:14mm minmax(0,1fr);gap:2mm;align-items:start}
+.c img{width:14mm;height:24mm;object-fit:cover;border-radius:.7mm;box-shadow:0 .6mm 1.6mm rgba(0,0,0,.6),0 0 0 .15mm rgba(214,178,110,.5);display:block}
+.c .n{font-family:Cinzel,serif;color:var(--ink);font-size:7.6pt;line-height:1.15;letter-spacing:.03em}
+.c .k{color:var(--gold);font-style:italic;font-size:8.4pt;line-height:1.1;margin-top:.4mm}
+.c p{margin:.8mm 0 0;font-size:8.7pt;line-height:1.22}
+.lights{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3.5mm;align-items:center}
+.lights .ims{display:flex;gap:1.4mm}
+.lights img{width:12.5mm;height:21.4mm;object-fit:cover;border-radius:.6mm;box-shadow:0 0 0 .15mm var(--gold),0 0 3mm rgba(214,178,110,.35)}
+.lights p{margin:0;font-size:9.4pt;line-height:1.3}
+.rules{margin:0;padding:0;list-style:none;columns:2;column-gap:5mm}
+.rules li{font-size:9pt;line-height:1.26;padding-left:3.4mm;position:relative;break-inside:avoid;margin-bottom:1.6mm}
+.rules li::before{content:"✦";position:absolute;left:0;top:.2mm;color:var(--gold);font-size:5.5pt}
+.sec{margin-top:6.4mm}
+.foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:4mm;border-top:.2mm solid rgba(214,178,110,.3);padding-top:2.4mm;font-size:7.2pt;color:var(--mute);line-height:1.3}
+.foot b{font-family:Cinzel,serif;font-weight:500;color:var(--gold);font-size:7.2pt;letter-spacing:.04em}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="1" fill="#d6b26e" opacity=".22"/></pattern>
+  <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#3a2d63"/><stop offset="1" stop-color="#15102a"/></radialGradient>
+  <symbol id="back" viewBox="0 0 350 600">
+   <rect width="350" height="600" rx="14" fill="url(#glow)"/>
+   <rect x="12" y="12" width="326" height="576" rx="8" fill="url(#dots)" stroke="#d6b26e" stroke-width="3"/>
+   <rect x="24" y="24" width="302" height="552" rx="4" fill="none" stroke="#d6b26e" stroke-width="1.2" opacity=".7"/>
+   <g transform="translate(175 300)" stroke="#d6b26e" fill="none"><circle r="78" stroke-width="2.5"/><path d="M18 -44 A46 46 0 1 0 18 44 A36 36 0 1 1 18 -44Z" fill="#d6b26e" stroke="none"/><path d="M38 -14 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z" fill="#efe6d2" stroke="none"/></g>
+   <g fill="#d6b26e"><path d="M175 66 l5 13 13 5 -13 5 -5 13 -5 -13 -13 -5 13 -5z"/><path d="M175 498 l5 13 13 5 -13 5 -5 13 -5 -13 -13 -5 13 -5z"/></g>
+  </symbol>
+  <symbol id="corner" viewBox="0 0 20 20"><path d="M0 0h20v1.2H1.2V20H0z"/><circle cx="5" cy="5" r="1.4"/></symbol>
+ </defs>
+</svg>
+
+<div class="tools">
+ <input id="url" aria-label="Adresa jocului" value="https://andreitufis02.github.io/escape-craciun/">
+ <button id="print">Tipărește sau salvează PDF</button>
+ <p>În fereastra de tipărire alege hârtie A5, fără margini, cu „Grafică de fundal” bifată. Pentru față-verso: întoarcere pe latura lungă.</p>
+</div>
+
+<!-- ================= FRONT ================= -->
+<section class="page f">
+ <svg class="stars" id="st1" aria-hidden="true"></svg>
+ <div class="frame"></div>
+ <div class="in">
+  <div class="top">O poveste spusă în tarot</div>
+  <div class="hero" aria-hidden="true">
+   <div class="fan" style="transform:translateX(-50%) rotate(-36deg)"><svg viewBox="0 0 350 600"><use href="#back"/></svg></div>
+   <div class="fan" style="transform:translateX(-50%) rotate(-21deg)"><svg viewBox="0 0 350 600"><use href="#back"/></svg></div>
+   <div class="fan" style="transform:translateX(-50%) rotate(-7deg)"><svg viewBox="0 0 350 600"><use href="#back"/></svg></div>
+   <div class="fan" style="transform:translateX(-50%) rotate(7deg)"><svg viewBox="0 0 350 600"><use href="#back"/></svg></div>
+   <div class="fan" style="transform:translateX(-50%) rotate(21deg)"><svg viewBox="0 0 350 600"><use href="#back"/></svg></div>
+   <div class="fan" style="transform:translateX(-50%) rotate(36deg)"><svg viewBox="0 0 350 600"><use href="#back"/></svg></div>
+   <div class="dial" id="dial"></div>
+  </div>
+  <h1>Ultima citire</h1>
+  <div class="time">23 : 59 : 59</div>
+  <div class="story">
+   <p>Într-o casă veche, ceasul s-a oprit cu o secundă înainte de miezul nopții.</p>
+   <p>Aici a locuit Ilinca, cea care citea în cărți. În fiecare iarnă își aduna familia la masă pentru un singur minut de liniște, petrecut împreună. Într-un an, masa a rămas goală. Ilinca a oprit ceasul cu mâna ei și a ascuns ultima secundă în șase cărți de tarot.</p>
+   <p>Ceasul va porni din nou doar pentru cei care se așază la masă împreună.</p>
+   <p class="last">În seara asta, voi sunteți aceia.</p>
+  </div>
+  <div class="qrrow">
+   <div class="qr" id="qr" role="img" aria-label="Cod QR către joc"></div>
+   <div class="qrtxt">
+    <div class="cz">Intrați în casă</div>
+    <p>Scanați codul și deschideți jocul pe ecranul cel mai mare din cameră. Stingeți lumina mare. Povestea începe singură.</p>
+    <div class="url" id="urlTxt"></div>
+   </div>
+  </div>
+  <div class="facts"><span><b>2–6</b> jucători</span><span>·</span><span>în jur de <b>20</b> de minute</span><span>·</span><span>un singur ecran</span></div>
+ </div>
+</section>
+
+<!-- ================= BACK ================= -->
+<section class="page b">
+ <svg class="stars" id="st2" aria-hidden="true"></svg>
+ <div class="frame"></div>
+ <div class="in">
+  <h2>Cum se joacă</h2>
+  <ol class="steps">
+   <li><i>I</i><span><b>Ascultați povestea.</b> Patru cărți spun ce s-a întâmplat în casa Ilincăi. Unul dintre voi le citește cu voce tare.</span></li>
+   <li><i>II</i><span><b>Alegeți trei cărți</b> din cele șase de pe masă, oricare vreți. Fiecare ascunde o enigmă.</span></li>
+   <li><i>III</i><span><b>Adunați cele trei lumini.</b> Fiecare carte dezlegată vă dă două. Trei cărți ajung întotdeauna.</span></li>
+   <li><i>IV</i><span><b>Porniți ceasul.</b> Luminile vă arată cum. Ce urmează, aflați singuri.</span></li>
+  </ol>
+
+  <div class="sec">
+   <h2>Cărțile de pe masă</h2>
+   <div class="deck">
+    <div class="c"><img src="img/m01.jpg" alt=""><div><div class="n">I · Magicianul</div><div class="k">Observație</div><p>O scrisoare în care unele cuvinte spun mai mult decât par.</p></div></div>
+    <div class="c"><img src="img/m02.jpg" alt=""><div><div class="n">II · Marea Preoteasă</div><div class="k">Criptografie</div><p>Un mesaj scris cu numere, ca într-o oglindă.</p></div></div>
+    <div class="c"><img src="img/m09.jpg" alt=""><div><div class="n">IX · Pustnicul</div><div class="k">Logică</div><p>Un lacăt cu trei cifre și un caiet cu încercări.</p></div></div>
+    <div class="c"><img src="img/m10.jpg" alt=""><div><div class="n">X · Roata Norocului</div><div class="k">Descifrare</div><p>Cinci bătăi de clopot, notate pe foi amestecate.</p></div></div>
+    <div class="c"><img src="img/m11.jpg" alt=""><div><div class="n">XI · Dreptatea</div><div class="k">Deducție</div><p>Un altar răvășit și patru martori care știu cum era.</p></div></div>
+    <div class="c"><img src="img/m12.jpg" alt=""><div><div class="n">XII · Spânzuratul</div><div class="k">Perspectivă</div><p>O grilă de litere și un văl cu patru ferestre.</p></div></div>
+   </div>
+  </div>
+
+  <div class="sec">
+   <h2>Cele trei lumini</h2>
+   <div class="lights">
+    <div class="ims"><img src="img/m17.jpg" alt="Steaua"><img src="img/m18.jpg" alt="Luna"><img src="img/m19.jpg" alt="Soarele"></div>
+    <p>Ilinca a împărțit ultima secundă în trei lumini: <b>Steaua</b>, <b>Luna</b> și <b>Soarele</b>. Fiecare carte dezlegată vă dă două dintre ele, așa că nu există alegere greșită. Fiecare lumină poartă un număr. Țineți-l minte: vă trebuie la ceas.</p>
+   </div>
+  </div>
+
+  <div class="sec">
+   <h2>Regulile mesei</h2>
+   <ul class="rules">
+    <li>Unul citește, altul se ocupă de ecran, ceilalți gândesc. Schimbați rolurile la fiecare carte.</li>
+    <li>Aveți 20 de minute. Dacă trec, nu pierdeți nimic: cronometrul e doar pentru atmosferă.</li>
+    <li>Puteți lăsa o carte neterminată și vă puteți întoarce la ea mai târziu.</li>
+    <li>După un minut puteți cere un semn. Fiecare carte are patru, iar la urmă, soluția.</li>
+    <li>Nimic nu trebuie ghicit. Tot ce vă trebuie e pe ecran.</li>
+    <li>O foaie și un pix ajută. Răspunsurile nu le găsiți pe internet.</li>
+   </ul>
+  </div>
+
+ </div>
+</section>
+
+<script src="vendor/qrcode.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+/* corners */
+document.querySelectorAll('.frame').forEach(f=>{[[0,0,0],[1,0,90],[1,1,180],[0,1,270]].forEach(([x,y,r])=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('class','corner');s.style.cssText=`${x?'right':'left'}:-2.2mm;${y?'bottom':'top'}:-2.2mm;transform:rotate(${r}deg)`;s.innerHTML='<use href="#corner"/>';f.appendChild(s)})});
+/* stars (seeded, so front and back stay identical every print) */
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+['st1','st2'].forEach(id=>{let o='';for(let i=0;i<120;i++){const r=rnd()*1.1+.25;o+=`<circle cx="${(rnd()*100).toFixed(2)}%" cy="${(rnd()*100).toFixed(2)}%" r="${r.toFixed(2)}" fill="${r>1.1?'#f3dfae':'#cfc8e8'}" opacity="${(.25+rnd()*.55).toFixed(2)}"/>`}$(id).innerHTML=o});
+/* clock */
+(()=>{const R=['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];let o=`<svg viewBox="-130 -130 260 260"><circle r="124" fill="#110d20" stroke="#d6b26e" stroke-width="2.5"/><circle r="116" fill="none" stroke="#d6b26e" stroke-width=".8" opacity=".6"/>`;
+ for(let i=0;i<60;i++){const a=i*6*Math.PI/180,l=i%5?4:9;o+=`<line x1="${Math.sin(a)*112}" y1="${-Math.cos(a)*112}" x2="${Math.sin(a)*(112-l)}" y2="${-Math.cos(a)*(112-l)}" stroke="#d6b26e" stroke-width="${i%5?.7:1.6}"/>`}
+ R.forEach((r,i)=>{const a=i*30*Math.PI/180;o+=`<text x="${Math.sin(a)*88}" y="${-Math.cos(a)*88+5}" text-anchor="middle" font-family="Cinzel" font-size="15" fill="#efe6d2">${r}</text>`});
+ const h=(d,l,w,c)=>`<line x1="0" y1="10" x2="0" y2="${-l}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" transform="rotate(${d})"/>`;
+ $('dial').innerHTML=o+h(359.5,52,5,'#d6b26e')+h(354,78,3,'#d6b26e')+h(354,94,1.3,'#c4472f')+'<circle r="6" fill="#d6b26e"/></svg>'})();
+/* QR */
+function drawQR(){const u=$('url').value.trim()||'https://andreitufis02.github.io/escape-craciun/';$('urlTxt').textContent=u.replace(/^https?:\/\//,'');
+ try{const q=qrcode(0,'M');q.addData(u);q.make();const n=q.getModuleCount();let p='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))p+=`M${c} ${r}h1v1h-1z`;
+ $('qr').innerHTML=`<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges"><path d="${p}" fill="#14101f"/></svg>`}catch(e){$('qr').textContent='QR'}}
+const qs=new URLSearchParams(location.search).get('url');if(qs)$('url').value=qs;
+$('url').addEventListener('input',drawQR);drawQR();
+$('print').onclick=()=>{try{window.print()}catch(e){}};
+}
+</script>
+</body>
+</html>
